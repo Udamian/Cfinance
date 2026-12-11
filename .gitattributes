@@ -1,0 +1,7 @@
+# Finales de línea LF en todo el repositorio, también en Windows (Docker y los scripts lo exigen).
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.woff binary
+*.woff2 binary

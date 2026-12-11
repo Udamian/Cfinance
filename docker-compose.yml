@@ -1,0 +1,39 @@
+# Entorno local de CFinance. Los datos viven en un volumen con nombre en tu máquina.
+# El recolector de precios no está aquí: necesita salir a Yahoo Finance y se ejecuta desde tu máquina.
+name: cfinance
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cfinance}
+      POSTGRES_USER: ${POSTGRES_USER:-cfinance}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cfinance}
+    ports:
+      # Solo accesible desde tu propia máquina.
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - cfinance_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-cfinance}
+      DATABASE_USER: ${POSTGRES_USER:-cfinance}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-cfinance}
+    ports:
+      # Solo accesible desde tu propia máquina.
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+volumes:
+  cfinance_db:

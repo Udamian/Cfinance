@@ -1,0 +1,40 @@
+/* CFinance · tokens del diseño Guarda. Referencia; ver design.md */
+:root {
+  /* colour */
+  --paper: #FBFBFA;
+  --ink: #141B33;
+  --muted: #4E566E;
+  --card: #E7E9EC;
+  --grid: #DCDEE4;
+  --navy: #16213F;
+  --footer-ink: #E9E5D6;
+  --burgundy: #8A2A3B;
+  --on-burgundy: #FFFFFF;
+  --ochre: #C4953D;            /* nunca para texto: 2,6:1 sobre paper */
+  --ochre-wash: rgba(196, 149, 61, 0.12);
+  --finding: #F3ECDD;
+  --cost: #8F95AA;             /* nunca para texto: 2,9:1 sobre paper */
+  --area: rgba(22, 33, 63, 0.07);
+  --series-1: #1F3563; --series-2: #4F7F7C; --series-3: #C4953D; --series-4: #8A2A3B; --series-5: #8C93A6;
+
+  /* type */
+  --font-serif: 'Newsreader', serif;
+  --font-sans: 'Instrument Sans', sans-serif;
+  --fs-hero: 82px; --fs-h2: 22px; --fs-h3: 20px; --fs-quote: 16px;
+  --fs-ui: 13px; --fs-small: 12.5px; --fs-micro: 12px; --fs-legal: 11px;
+
+  /* layout */
+  --frame-w: 1280px; --frame-h: 800px; --gutter: 40px;
+  --marble-h: 292px; --footer-h: 50px;
+
+  /* chart */
+  --stroke-value: 2.6px; --stroke-cost: 1.6px; --dash-cost: 6 5;
+  --marker: 11px; --marker-border: 2.5px; --marker-hit: 32px;
+
+  /* motion */
+  --ease-rise: cubic-bezier(.2, .7, .2, 1);
+  --lift: translateY(-4px);
+}
+html { font-variant-numeric: tabular-nums; }
+body { background: var(--paper); color: var(--ink); font-family: var(--font-sans); }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

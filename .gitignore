@@ -1,0 +1,30 @@
+# Secretos y configuración local
+.env
+
+# Datos locales y descargas de precios (los datos de Yahoo no se versionan)
+collector/out/
+*.csv
+!**/src/test/resources/**/*.csv
+!collector/tests/fixtures/**/*.csv
+
+# Java / Maven
+backend/target/
+*.class
+
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+build/
+
+# Front
+frontend/node_modules/
+frontend/dist/
+
+# Editores y sistema
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
