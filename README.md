@@ -4,13 +4,13 @@ CFinance revisa cada compra de tu cartera con lo que se sabía ese día y lo que
 
 > CFinance reviews every purchase in your portfolio with what was known that day and what happened afterwards; it is not another portfolio tracker.
 
-**Estado:** fase 1 en curso (esquema de base de datos y recolector). El README completo, en español e inglés, se escribe en la fase 6.
+**Estado:** fase 1 en curso. Hecho: esquema, recolector, cálculo de la revisión de una compra, alta de instrumentos y de operaciones. Falta: `GET /trades/{id}/review` y el vídeo. El README completo, en español e inglés, se escribe en la fase 6.
 
 ## Cómo está organizado
 
 | Carpeta | Contenido | Estado |
 |---|---|---|
-| `backend/` | Spring Boot, Flyway y pruebas (Java 21) | Esqueleto de Spring Boot y migración V1; sin compilar todavía |
+| `backend/` | Spring Boot, Flyway y pruebas (Java 21) | Migración V1, cálculo del análisis, instrumentos, carteras y `POST /trades`; `mvnw verify` en verde |
 | `collector/` | Recolector de precios en Python con yfinance | Descarga y guarda cierres; falta el modo incremental (fase 2) |
 | `frontend/` | React, TypeScript y Vite | Esqueleto con tokens y fuentes |
 | `docs/` | Documento del proyecto, diseño, roadmap y decisiones | Al día |

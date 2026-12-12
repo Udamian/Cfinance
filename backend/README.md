@@ -21,4 +21,18 @@ Errores: `422` si incumple una regla (ISIN con dígito de control incorrecto, ET
 
 El alta **no descarga precios**: después se lanza el recolector (`cfinance-collect SÍMBOLO`). Que el listado cotice en euros lo comprueba el recolector al descargar.
 
+## Carteras y operaciones
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /carteras`, `POST /carteras` | Lista o crea carteras (`name`, `demo`). |
+| `POST /trades` | Registra una operación: `portfolioId`, `isin`, `date`, `type` (`buy`/`sell`), `quantity`, `price`, opcionales `commission`, `amountEur` y `motive`. |
+| `GET /trades?portfolioId=`, `GET /trades/{id}` | Lista (la más reciente primero) o consulta. |
+
+Las reglas están en `TradeValidator` (sección 12 del documento). Los **errores** dan `422` y no guardan nada; los **avisos** (precio distinto del cierre, día sin cotización, operación duplicada, dato antiguo, instrumento sin precios) se guardan y vienen en `warnings`:
+
+```json
+{"trade": {"id": 1, "type": "BUY", "...": "..."}, "warnings": [{"code": "PRECIO_DISTINTO_DEL_CIERRE", "field": "price", "message": "..."}]}
+```
+
 Plan de fases: [`../docs/ROADMAP.md`](../docs/ROADMAP.md).
