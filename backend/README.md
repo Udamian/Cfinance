@@ -28,11 +28,14 @@ El alta **no descarga precios**: después se lanza el recolector (`cfinance-coll
 | `GET /carteras`, `POST /carteras` | Lista o crea carteras (`name`, `demo`). |
 | `POST /trades` | Registra una operación: `portfolioId`, `isin`, `date`, `type` (`buy`/`sell`), `quantity`, `price`, opcionales `commission`, `amountEur` y `motive`. |
 | `GET /trades?portfolioId=`, `GET /trades/{id}` | Lista (la más reciente primero) o consulta. |
+| `GET /trades/{id}/review` | Revisión de una compra: contexto de entrada, resultados a 1, 3 y 12 meses, peor caída y notas. Solo compras por ahora. |
 
 Las reglas están en `TradeValidator` (sección 12 del documento). Los **errores** dan `422` y no guardan nada; los **avisos** (precio distinto del cierre, día sin cotización, operación duplicada, dato antiguo, instrumento sin precios) se guardan y vienen en `warnings`:
 
 ```json
 {"trade": {"id": 1, "type": "BUY", "...": "..."}, "warnings": [{"code": "PRECIO_DISTINTO_DEL_CIERRE", "field": "price", "message": "..."}]}
 ```
+
+La revisión devuelve **fracciones** (0,0345 es un 3,45 %) y parte del cierre de la serie, no del precio del formulario. La fecha de valoración es la última fecha de precio común a las posiciones abiertas (y al instrumento revisado); un plazo que aún no ha terminado sale con `available: false`. `409` si no hay precios en o antes de la compra; `422` si es una venta.
 
 Plan de fases: [`../docs/ROADMAP.md`](../docs/ROADMAP.md).

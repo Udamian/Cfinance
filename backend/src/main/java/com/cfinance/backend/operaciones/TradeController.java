@@ -16,9 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 class TradeController {
 
     private final TradeService service;
+    private final ReviewService reviews;
 
-    TradeController(TradeService service) {
+    TradeController(TradeService service, ReviewService reviews) {
         this.service = service;
+        this.reviews = reviews;
     }
 
     @PostMapping
@@ -35,5 +37,10 @@ class TradeController {
     @GetMapping("/{id}")
     ResponseEntity<TradeView> get(@PathVariable("id") Long id) {
         return service.find(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/{id}/review")
+    ResponseEntity<TradeReview> review(@PathVariable("id") Long id) {
+        return reviews.review(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 }
