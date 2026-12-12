@@ -5,8 +5,8 @@ import com.cfinance.backend.analisis.PriceSeries;
 import com.cfinance.backend.validacion.ValidationIssue;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -92,9 +92,9 @@ public final class TradeValidator {
             List<ValidationIssue> errors, List<ValidationIssue> warnings) {
         PriceSeries series = context.series();
         if (series.isEmpty()) {
-            warnings.add(issue("SIN_PRECIOS", "date",
-                    "Todavía no hay precios de este instrumento, así que no se puede comprobar la fecha ni el "
-                            + "precio. Lanza el recolector para descargarlos."));
+            errors.add(issue("SIN_PRECIOS", "isin",
+                    "Todavía no hay precios de este instrumento, así que no se puede comprobar la operación. "
+                            + "Lanza el recolector para descargarlos y vuelve a intentarlo."));
             return;
         }
 
@@ -126,27 +126,12 @@ public final class TradeValidator {
             }
         }
 
-        int missing = weekdaysBetween(series.lastDate(), context.today());
-        if (missing > context.staleDays()) {
+        long daysWithoutData = ChronoUnit.DAYS.between(series.lastDate(), context.today());
+        if (daysWithoutData > context.staleDays()) {
             warnings.add(issue("DATO_ANTIGUO", "date",
-                    "El último precio es del " + series.lastDate() + " (" + missing
-                            + " días hábiles sin datos nuevos). Lanza el recolector."));
+                    "El último precio es del " + series.lastDate() + " (hace " + daysWithoutData
+                            + " días). Lanza el recolector."));
         }
-    }
-
-    /**
-     * Días laborables (lunes a viernes) estrictamente entre las dos fechas. No hay calendario de
-     * festivos y hoy no cuenta: su sesión aún puede no haber cerrado (ADR 0004).
-     */
-    static int weekdaysBetween(LocalDate afterExclusive, LocalDate beforeExclusive) {
-        int count = 0;
-        for (LocalDate d = afterExclusive.plusDays(1); d.isBefore(beforeExclusive); d = d.plusDays(1)) {
-            DayOfWeek day = d.getDayOfWeek();
-            if (day != DayOfWeek.SATURDAY && day != DayOfWeek.SUNDAY) {
-                count++;
-            }
-        }
-        return count;
     }
 
     // ---- ventas y duplicados -------------------------------------------------------------------

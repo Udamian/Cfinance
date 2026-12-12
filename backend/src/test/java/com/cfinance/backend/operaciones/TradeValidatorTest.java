@@ -211,13 +211,13 @@ class TradeValidatorTest {
     }
 
     @Test
-    void withoutPricesTheTradeIsSavedWithAWarning() {
+    void withoutPricesTheTradeIsRejected() {
         TradeContext noPrices = new TradeContext(true, null, PriceSeries.of(java.util.Map.of()), List.of(), n("3"), 5, TODAY);
 
         TradeValidation v = TradeValidator.validate(buy("2025-06-30", "1", "110"), noPrices);
 
-        assertTrue(v.valid());
-        assertEquals(List.of("SIN_PRECIOS"), warnings(v));
+        assertFalse(v.valid());
+        assertEquals(List.of("SIN_PRECIOS"), errors(v));
     }
 
     @Test
@@ -230,22 +230,24 @@ class TradeValidatorTest {
     }
 
     @Test
-    void staleDataWarnsBeyondTheBusinessDayThreshold() {
-        // Último precio jueves 2025-07-09. Hoy viernes 18: entre medias hay 6 días hábiles (10, 11, 14, 15, 16, 17).
-        LocalDate friday = d("2025-07-18");
-        TradeContext five = new TradeContext(true, null, SERIES, List.of(), n("3"), 5, friday);
-        TradeContext six = new TradeContext(true, null, SERIES, List.of(), n("3"), 6, friday);
+    void staleDataWarnsWhenMoreCalendarDaysThanTheThresholdHavePassed() {
+        // Último precio jueves 2025-07-09. Con umbral 5: hasta el 14 (5 días) no avisa; el 15 (6 días) sí.
+        TradeContext fiveDays = new TradeContext(true, null, SERIES, List.of(), n("3"), 5, d("2025-07-14"));
+        TradeContext sixDays = new TradeContext(true, null, SERIES, List.of(), n("3"), 5, d("2025-07-15"));
 
-        assertEquals(List.of("DATO_ANTIGUO"), warnings(TradeValidator.validate(buy("2025-06-30", "1", "110"), five)));
-        assertTrue(warnings(TradeValidator.validate(buy("2025-06-30", "1", "110"), six)).isEmpty());
+        assertTrue(warnings(TradeValidator.validate(buy("2025-06-30", "1", "110"), fiveDays)).isEmpty());
+        assertEquals(List.of("DATO_ANTIGUO"), warnings(TradeValidator.validate(buy("2025-06-30", "1", "110"), sixDays)));
     }
 
     @Test
-    void weekendsAndTodayDoNotCountAsMissingDays() {
-        assertEquals(0, TradeValidator.weekdaysBetween(d("2025-07-04"), d("2025-07-07")));   // viernes -> lunes
-        assertEquals(0, TradeValidator.weekdaysBetween(d("2025-07-09"), d("2025-07-10")));   // ayer -> hoy
-        assertEquals(1, TradeValidator.weekdaysBetween(d("2025-07-04"), d("2025-07-08")));   // solo el lunes 7
-        assertEquals(0, TradeValidator.weekdaysBetween(d("2025-07-10"), d("2025-07-10")));
+    void theStaleThresholdComesFromTheContextAndWeekendsCountLikeAnyDay() {
+        // Del viernes 04 al lunes 07 hay 3 días naturales, aunque ninguno sea de mercado.
+        PriceSeries friday = prices("2025-01-02=100", "2025-07-04=114");
+        TradeContext strict = new TradeContext(true, null, friday, List.of(), n("3"), 2, d("2025-07-07"));
+        TradeContext lenient = new TradeContext(true, null, friday, List.of(), n("3"), 3, d("2025-07-07"));
+
+        assertEquals(List.of("DATO_ANTIGUO"), warnings(TradeValidator.validate(buy("2025-07-04", "1", "114"), strict)));
+        assertTrue(warnings(TradeValidator.validate(buy("2025-07-04", "1", "114"), lenient)).isEmpty());
     }
 
     // ---- ventas ---------------------------------------------------------------------------------

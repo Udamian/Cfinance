@@ -4,7 +4,7 @@ CFinance revisa cada compra de tu cartera con lo que se sabía ese día y lo que
 
 > CFinance reviews every purchase in your portfolio with what was known that day and what happened afterwards; it is not another portfolio tracker.
 
-**Estado:** fase 1 en curso. Hecho: esquema, recolector, cálculo de la revisión de una compra, alta de instrumentos y de operaciones, y la revisión de una compra por la API. Falta: el vídeo corto. El README completo, en español e inglés, se escribe en la fase 6.
+**Estado:** fase 1 terminada (esquema, recolector, cálculo de la revisión de una compra, instrumentos, operaciones y `GET /trades/{id}/review`); fase 2 en curso. El README completo, en español e inglés, se escribe en la fase 6.
 
 ## Cómo está organizado
 

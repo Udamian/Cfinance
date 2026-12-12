@@ -174,15 +174,16 @@ class TradeApiTest {
     }
 
     @Test
-    void anInstrumentWithoutPricesIsAcceptedWithAWarning() throws Exception {
+    void anInstrumentWithoutPricesIsRejectedAndNothingIsStored() throws Exception {
         String isin = "IE00TRADE057";
         newInstrument(isin, "TRD5.DE", null);
         long portfolio = newPortfolio();
 
         HttpResponse<String> response = send("POST", "/trades", trade(portfolio, isin, "2025-06-30", "buy", "1", "110", null));
 
-        assertEquals(201, response.statusCode(), response.body());
+        assertEquals(422, response.statusCode(), response.body());
         assertTrue(response.body().contains("SIN_PRECIOS"), response.body());
+        assertEquals(0, storedTrades(portfolio));
     }
 
     @Test
@@ -219,6 +220,7 @@ class TradeApiTest {
         String isin = "IE00TRADE081";
         newInstrument(isin, "TRD8.DE", null);
         price("TRD8.DE", "2025-07-04", "114");
+        price("TRD8.DE", "2025-07-07", "115");   // el sábado 05 queda dentro del rango de precios
         long portfolio = newPortfolio();
 
         HttpResponse<String> response = send("POST", "/trades", trade(portfolio, isin, "2025-07-05", "buy", "1", "114", null));
@@ -267,6 +269,8 @@ class TradeApiTest {
     void tradesAreListedNewestFirstAndCanBeReadOneByOne() throws Exception {
         String isin = "IE00TRADE107";
         newInstrument(isin, "TRD10.DE", null);
+        price("TRD10.DE", "2025-06-30", "100");
+        price("TRD10.DE", "2025-07-01", "100");
         long portfolio = newPortfolio();
         HttpResponse<String> first = send("POST", "/trades", trade(portfolio, isin, "2025-06-30", "buy", "1", "100", null));
         HttpResponse<String> second = send("POST", "/trades", trade(portfolio, isin, "2025-07-01", "buy", "2", "100", null));

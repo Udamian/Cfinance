@@ -15,5 +15,5 @@ Si el mapa original (`docs/design/mapa-original.svg`) contradice el documento v2
 
 ## Consecuencias
 
-- La primera cosa enseñable es un vídeo de la fase 1 y la demo pública llega en la fase 5.
+- La demo pública llega en la fase 5. (Se descartó el vídeo de la fase 1 que figuraba aquí.)
 - Si una pantalla no está diseñada al llegar a la fase 3, el front empieza por las que sí lo están.

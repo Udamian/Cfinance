@@ -30,7 +30,7 @@ Por qué no es otro rastreador de carteras: herramientas como [Ghostfolio](https
 - Damián Cambeiro, desarrollador junior. Estudios: DAM y especialización en Big Data e IA. Prácticas: Python y Odoo, APIs REST, n8n y una solución RAG.
 - Busca empleo en backend y datos con Python y Java/Spring Boot. Quiere añadir Java al portfolio.
 - Portfolio publicado en Udamian.github.io: un buscador ficticio llamado «Cambeiro», con una página por proyecto. Proyectos actuales: RelocationDevs (Streamlit, datos reales, demo viva) y YTM Sync (app de Spicetify en TypeScript con ayudante en Python; demo en vídeo).
-- Restricciones: infraestructura 100 % gratuita; demo real o, si no es viable, repositorio que arranque con `docker compose up` más Swagger o vídeo; la demo pública no puede usar datos personales.
+- Restricciones: infraestructura 100 % gratuita; demo real o, si no es viable, repositorio que arranque con `docker compose up` más Swagger; la demo pública no puede usar datos personales.
 - Formato preferido para presentar ideas: título, base, ejemplo concreto y dos habilidades que destacan.
 
 ## 3. Cómo se llegó a este proyecto
@@ -237,7 +237,7 @@ Todo el dinero se guarda como `NUMERIC` y se calcula con `BigDecimal`. Las migra
 | `divisa_base` | `EUR`. |
 | `es_demo` | Booleano, falso por defecto. Solo las carteras con `es_demo` se pueden exportar. |
 | `alternativa_defecto` | ISIN de la alternativa por defecto del comparador (VUAA al empezar). |
-| `umbral_dato_antiguo` | Días hábiles tras los que se avisa de datos antiguos (5, provisional). |
+| `umbral_dato_antiguo` | Días naturales desde el último precio tras los que se avisa de datos antiguos (5, provisional). |
 | `umbral_precio_pct` | Desviación que dispara el aviso de precio distinto del cierre (3 %, provisional). |
 | `creado_en` | Marca de tiempo. |
 
@@ -293,7 +293,7 @@ En una venta, los campos `ctx_*` son el contexto de salida y `r1`, `r3` y `r12` 
 
 - **Posición:** cantidad pendiente (lotes) por el cierre del listado de referencia a la fecha de valoración. Todo está en euros.
 - **Fecha de valoración:** la última fecha de precio común a todos los instrumentos con posición abierta (la menor de sus últimas fechas), para que la valoración y la evolución mezclen solo precios del mismo día. No es «hoy». Si un instrumento va por detrás (por ejemplo, una descarga fallida), la fecha baja y la pantalla indica cuál. La demo usa la fecha de corte de la exportación y lo dice en pantalla. Si falta el precio de un día, se usa el cierre anterior y se anota.
-- **Dato antiguo:** se avisa si el último precio tiene más días hábiles que `umbral_dato_antiguo`.
+- **Dato antiguo:** se avisa si han pasado más días naturales que `umbral_dato_antiguo` desde el último precio (se cuentan todos los días, sin calendario de festivos).
 - **Coste:** suma de `importe_eur` cuando existe; si no, cantidad por precio unitario más comisión si se informó. Con `importe_eur`, la diferencia con cantidad por precio es la comisión implícita.
 - **Rentabilidad:** valor menos coste, en euros y en porcentaje. Los ETF de acumulación se valoran con el cierre.
 - **Evolución:** para cada día entre la primera operación y la fecha de valoración se calculan por separado el valor de las inversiones (cantidad por cierre), su coste acumulado (coste de los lotes abiertos ese día) y el efectivo. La diferencia entre valor y coste es la ganancia, así que una aportación nueva no se confunde con rentabilidad. El patrimonio es inversiones más efectivo. Se calcula al consultar y se cachea después.
@@ -335,6 +335,7 @@ Los errores se devuelven al enviar; no se guardan. Las mismas reglas se aplican 
 - Cantidad o precio menores o iguales a cero.
 - Motivo de más de 2.000 caracteres.
 - Instrumento sin listado en euros, o ETF de distribución (se rechaza al dar de alta el instrumento).
+- Instrumento sin precios descargados: sin ellos no se puede comprobar la fecha ni el precio (hay que lanzar el recolector antes).
 
 **Avisos que permiten guardar:**
 
@@ -446,8 +447,8 @@ Pruebas previstas:
 ## 17. Qué ve un reclutador
 
 - La demo en GitHub Pages, con precios reales, una cartera ficticia rotulada y actualización mensual, enlazada desde la página del proyecto en el portfolio.
-- El repositorio con `docker compose up`, un README en español e inglés, un Swagger estático publicado junto a la demo y un vídeo corto de la aplicación local con el formulario funcionando.
-- Limitación honesta: la demo no ejecuta Java en vivo; esa parte se demuestra con el repositorio, las pruebas y el vídeo.
+- El repositorio con `docker compose up`, un README en español e inglés, un Swagger estático publicado junto a la demo.
+- Limitación honesta: la demo no ejecuta Java en vivo; esa parte se demuestra con el repositorio y las pruebas.
 
 Puntos fuertes:
 
@@ -480,7 +481,7 @@ El proyecto se hará completo, por etapas en orden de dependencias y sin plazos:
 
 **Etapa 1: diseño visual y de experiencia.** Dirección estética (identidad, paleta, tipografía, tema claro y oscuro), wireframes y mockups de las siete pantallas, y sistema de componentes (tablas, gráficos, avisos). Incluye el gráfico del «antes y después», los estados «aún no disponible», «histórico corto» y «dato antiguo», la accesibilidad (contraste, no depender solo del color), el uso en móvil y la coherencia con el portfolio «Cambeiro». Criterio: la interfaz no debe sugerir consejo, así que nada de verdes y rojos como veredicto de «bueno» o «malo». Hecho cuando: hay mockups aprobados de todas las pantallas y una guía de estilo breve.
 
-**Etapa 2: base y rebanada vertical.** Repositorio, Docker Compose, migración de las 8 tablas, alta de instrumentos, `POST /trades` con validaciones, recolector mínimo de un ETF y `GET /trades/{id}/review` básico. Hecho cuando: una compra registrada devuelve un análisis que coincide con un cálculo a mano, y hay un vídeo corto.
+**Etapa 2: base y rebanada vertical.** Repositorio, Docker Compose, migración de las 8 tablas, alta de instrumentos, `POST /trades` con validaciones, recolector mínimo de un ETF y `GET /trades/{id}/review` básico. Hecho cuando: una compra registrada devuelve un análisis que coincide con un cálculo a mano.
 
 **Etapa 3: backend completo.** FIFO, edición y borrado con recálculo, recolector completo (incremental, puesta al día, reajustes, respaldo, estado de descarga), valoración y evolución, comparador, `analisis` como caché, motivo, timing, revisión de ventas, copia de seguridad y pruebas. Hecho cuando: pasan las pruebas de la sección 16 y Swagger documenta todo.
 
@@ -490,14 +491,14 @@ El proyecto se hará completo, por etapas en orden de dependencias y sin plazos:
 
 **Etapa 6: demo pública.** Seed de la cartera ficticia con motivos, exportador con guarda, JSON validados, modo demo del front y publicación en GitHub Pages junto al Swagger estático. Primera actualización y rutina mensual.
 
-**Etapa 7: cierre y presentación.** README en español e inglés, vídeo final, aviso legal definitivo, ficha del proyecto (título, base, ejemplo concreto y dos habilidades) y página en el portfolio.
+**Etapa 7: cierre y presentación.** README en español e inglés, aviso legal definitivo, ficha del proyecto (título, base, ejemplo concreto y dos habilidades) y página en el portfolio.
 
 ## 20. Pendientes
 
 1. Definir la dirección estética, los wireframes y la guía de estilo (etapa 1).
 2. Pasar el script de comprobación de yfinance a los símbolos del catálogo (referencia `.DE` y respaldo `.MI`), empezando por IUSN.DE y EUNL.DE: primera fecha, divisa y filas.
 3. Confirmar la lista final de los 15 activos (sección 8).
-4. Cerrar los umbrales provisionales: dato antiguo (5 días hábiles), aviso de precio distinto (3 %), desviación del respaldo (0,5 %), ventanas mínimas de escenarios (250), «histórico corto» (menos de 5 años) y contexto mínimo (3 meses).
+4. Cerrar los umbrales provisionales: dato antiguo (5 días naturales), aviso de precio distinto (3 %), desviación del respaldo (0,5 %), ventanas mínimas de escenarios (250), «histórico corto» (menos de 5 años) y contexto mínimo (3 meses).
 5. Decidir dónde se publica la demo: rama `gh-pages` o repositorio aparte.
 6. Redactar el aviso legal definitivo y fijar el nombre definitivo.
 7. Diseñar la cartera ficticia (6 a 8 operaciones con motivo, fechas e importes) respetando las restricciones de la sección 15.3.

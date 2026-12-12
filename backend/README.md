@@ -30,7 +30,7 @@ El alta **no descarga precios**: después se lanza el recolector (`cfinance-coll
 | `GET /trades?portfolioId=`, `GET /trades/{id}` | Lista (la más reciente primero) o consulta. |
 | `GET /trades/{id}/review` | Revisión de una compra: contexto de entrada, resultados a 1, 3 y 12 meses, peor caída y notas. Solo compras por ahora. |
 
-Las reglas están en `TradeValidator` (sección 12 del documento). Los **errores** dan `422` y no guardan nada; los **avisos** (precio distinto del cierre, día sin cotización, operación duplicada, dato antiguo, instrumento sin precios) se guardan y vienen en `warnings`:
+Las reglas están en `TradeValidator` (sección 12 del documento). Los **errores** (entre ellos, que el instrumento aún no tenga precios descargados) dan `422` y no guardan nada; los **avisos** (precio distinto del cierre, día sin cotización, operación duplicada, dato antiguo) se guardan y vienen en `warnings`:
 
 ```json
 {"trade": {"id": 1, "type": "BUY", "...": "..."}, "warnings": [{"code": "PRECIO_DISTINTO_DEL_CIERRE", "field": "price", "message": "..."}]}

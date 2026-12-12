@@ -185,11 +185,14 @@ class ReviewApiTest {
     }
 
     @Test
-    void aPurchaseWithoutPricesCannotBeReviewed() throws Exception {
+    void aPurchaseWhosePricesDisappearedCannotBeReviewed() throws Exception {
+        // Sin precios no se puede registrar una compra; esto cubre que desaparezcan después.
         String isin = "IE00TRADE156";
         newInstrument(isin, "REV5.DE");
+        prices("REV5.DE", "2025-06-30=110");
         long portfolio = newPortfolio();
         long id = trade(portfolio, isin, "2025-06-30", "buy", "10", "110");
+        jdbc.update("delete from precio_diario where cotizacion_id in (select id from cotizacion where isin = ?)", isin);
 
         HttpResponse<String> response = send("GET", "/trades/" + id + "/review", null);
 

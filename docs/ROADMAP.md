@@ -5,12 +5,12 @@ Orden de trabajo: **backend y rebanada vertical primero**; el diseño de las pan
 | Fase | Contenido | Hecho cuando |
 |---|---|---|
 | 0. Preparación | Repositorio, Compose, CI, versiones, script de comprobación de yfinance | `docker compose up` levanta la base de datos y el backend, y la integración continua pasa en verde |
-| 1. Rebanada vertical | Migraciones de las 8 tablas, alta de instrumentos, recolector mínimo, `POST /trades`, `GET /trades/{id}/review` básico | Una compra registrada devuelve un análisis que coincide con un cálculo a mano en una prueba, y hay un vídeo corto |
+| 1. Rebanada vertical | Migraciones de las 8 tablas, alta de instrumentos, recolector mínimo, `POST /trades`, `GET /trades/{id}/review` básico | Una compra registrada devuelve un análisis que coincide con un cálculo a mano en una prueba |
 | 2. Backend completo | Recolector completo, FIFO, edición y borrado, valoración, análisis completo, copia de seguridad, springdoc | Pasan las pruebas de la sección 16 del documento y Swagger documenta toda la API |
 | 3. Front local | Inicio con el Corte, Registro, Análisis, Comparador y Ajustes | Se puede registrar, corregir y revisar una compra real desde el navegador |
 | 4. Efectivo y escenarios | API y pantalla de Efectivo; escenarios hacia atrás con calidad de muestra | Los escenarios solo se muestran con al menos 250 ventanas |
 | 5. Demo pública | Seed de la cartera ficticia, exportador con guarda, JSON validados, modo demo, GitHub Pages y Swagger estático | La URL pública funciona sin la máquina de Damián |
-| 6. Pulido y cierre | Móvil, tema oscuro, accesibilidad, README en español e inglés, vídeo, portfolio | Un reclutador entiende el proyecto en 30 segundos |
+| 6. Pulido y cierre | Móvil, tema oscuro, accesibilidad, README en español e inglés, portfolio | Un reclutador entiende el proyecto en 30 segundos |
 
 ## Diseño en paralelo
 

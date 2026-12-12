@@ -12,9 +12,10 @@ import java.util.List;
  * @param instrumentKnown el ISIN está dado de alta
  * @param launchDate fecha de lanzamiento del fondo; {@code null} si no se conoce
  * @param series cierres del instrumento (referencia y respaldo ya empalmados); vacía si aún no hay precios
+ *     (sin precios no se admiten operaciones)
  * @param existing operaciones de esa cartera y ese ISIN, sin la que se está editando
  * @param priceDeviationPct umbral de aviso por precio distinto del cierre, en puntos porcentuales (3 = 3 %)
- * @param staleDays días hábiles sin precio nuevo a partir de los cuales se avisa
+ * @param staleDays días naturales desde el último precio a partir de los cuales se avisa
  * @param today fecha de hoy para la persona usuaria
  */
 public record TradeContext(
