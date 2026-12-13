@@ -2,10 +2,13 @@ package com.cfinance.backend.operaciones;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -39,8 +42,25 @@ class TradeController {
         return service.find(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    @PutMapping("/{id}")
+    ResponseEntity<TradeCreated> update(@PathVariable("id") Long id, @RequestBody TradeRequest request) {
+        return service.update(id, request).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @DeleteMapping("/{id}")
+    ResponseEntity<Void> delete(@PathVariable("id") Long id) {
+        if (service.delete(id)) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.notFound().build();
+    }
+
     @GetMapping("/{id}/review")
-    ResponseEntity<TradeReview> review(@PathVariable("id") Long id) {
-        return reviews.review(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    ResponseEntity<Review> review(@PathVariable("id") Long id) {
+        Optional<Review> review = reviews.review(id);
+        if (review.isPresent()) {
+            return ResponseEntity.ok(review.get());
+        }
+        return ResponseEntity.notFound().build();
     }
 }

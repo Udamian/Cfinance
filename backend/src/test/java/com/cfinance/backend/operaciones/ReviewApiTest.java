@@ -170,18 +170,38 @@ class ReviewApiTest {
     }
 
     @Test
-    void aSaleCannotBeReviewedYet() throws Exception {
-        String isin = "IE00TRADE149";
+    void aReviewedSaleMatchesTheHandCalculation() throws Exception {
+        // Compra de 10 a 110 (2025-06-30) y venta de 10 a 121 (2025-07-30), serie SERIES.
+        //  - Contexto de salida (ventana 2024-07-30 a 2025-07-30: 120, 80, 110, 121): media 107,75;
+        //    121 / 107,75 - 1 = 0,12296984; rango (121 - 80) / (121 - 80) = 1; distancia al máximo 0.
+        //  - Tras vender: 1 mes (2025-08-30, sin cotización) usa el 08-15 = 77: 77 / 121 - 1 = -0,36363636;
+        //    3 meses (2025-10-30) usa el 09-30 = 99: 99 / 121 - 1 = -0,18181818; 12 meses aún no ha terminado.
+        //  - Plusvalía FIFO: (121 - 110) x 10 = 110. Cobrado: 10 x 121 = 1.210.
+        //  - Si se hubieran mantenido: 10 x 132 (cierre del 2026-06-30) = 1.320; diferencia 1.320 - 1.210 = 110.
+        String isin = "IE00TRADE164";
         newInstrument(isin, "REV4.DE");
         prices("REV4.DE", SERIES);
         long portfolio = newPortfolio();
-        trade(portfolio, isin, "2025-06-30", "buy", "10", "110");
+        long purchase = trade(portfolio, isin, "2025-06-30", "buy", "10", "110");
         long sale = trade(portfolio, isin, "2025-07-30", "sell", "10", "121");
 
         HttpResponse<String> response = send("GET", "/trades/" + sale + "/review", null);
 
-        assertEquals(422, response.statusCode(), response.body());
-        assertTrue(response.body().contains("REVISION_DE_VENTA_NO_DISPONIBLE"), response.body());
+        assertEquals(200, response.statusCode(), response.body());
+        String body = response.body();
+        assertTrue(body.contains("\"valuationDate\":\"2026-06-30\""), body);
+        assertNumbers(body, "exitClose", "121");
+        assertNumbers(body, "positionVsMean", "0.12296984");
+        assertNumbers(body, "positionInRange", "1");
+        assertNumbers(body, "distanceToMax", "0");
+        assertNumbers(body, "returnFraction", "-0.36363636", "-0.18181818");
+        assertTrue(body.contains("\"months\":12,\"targetDate\":\"2026-07-30\",\"available\":false"), body);
+        assertNumbers(body, "realizedGainEur", "110");
+        assertNumbers(body, "proceedsEur", "1210");
+        assertNumbers(body, "valueIfHeldEur", "1320");
+        assertNumbers(body, "differenceEur", "110");
+        assertTrue(body.contains("\"purchaseTradeId\":" + purchase), body);
+        assertNumbers(body, "buyPrice", "110");
     }
 
     @Test

@@ -65,6 +65,27 @@ public class OperationEntity {
         this.motiveNotedAt = draft.motive() == null ? null : motiveNotedAt;
     }
 
+    /**
+     * Aplica una edición. La fecha del motivo solo cambia si el texto cambia: reescribirlo más tarde es
+     * justo lo que esa fecha deja ver. Sin motivo no hay fecha.
+     */
+    void apply(TradeDraft draft, Instant now) {
+        boolean motiveChanged = !java.util.Objects.equals(this.motive, draft.motive());
+        this.isin = draft.isin();
+        this.date = draft.date();
+        this.type = draft.type().dbValue();
+        this.quantity = draft.quantity();
+        this.price = draft.price();
+        this.commission = draft.commission();
+        this.amountEur = draft.amountEur();
+        this.motive = draft.motive();
+        if (draft.motive() == null) {
+            this.motiveNotedAt = null;
+        } else if (motiveChanged) {
+            this.motiveNotedAt = now;
+        }
+    }
+
     public Long getId() {
         return id;
     }

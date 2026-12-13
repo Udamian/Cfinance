@@ -3,9 +3,12 @@ package com.cfinance.backend.operaciones;
 import com.cfinance.backend.analisis.PriceSeries;
 import com.cfinance.backend.analisis.PurchaseAnalysis;
 import com.cfinance.backend.analisis.PurchaseAnalyzer;
+import com.cfinance.backend.analisis.SaleAnalysis;
+import com.cfinance.backend.analisis.SaleAnalyzer;
 import com.cfinance.backend.precios.PriceSeriesRepository;
 import com.cfinance.backend.validacion.RequestRejectedException;
 import com.cfinance.backend.validacion.ValidationIssue;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -15,7 +18,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Revisa una compra con los precios guardados. Por ahora solo compras; las ventas llegan en la fase 2. */
+/** Revisa una compra o una venta con los precios guardados. */
 @Service
 public class ReviewService {
 
@@ -29,16 +32,12 @@ public class ReviewService {
 
     /** Vacío si la operación no existe. */
     @Transactional(readOnly = true)
-    public Optional<TradeReview> review(Long tradeId) {
+    public Optional<Review> review(Long tradeId) {
         Optional<OperationEntity> found = operations.findById(tradeId);
         if (found.isEmpty()) {
             return Optional.empty();
         }
         OperationEntity trade = found.get();
-        if (trade.getType() == TradeType.SELL) {
-            throw RequestRejectedException.unprocessable(List.of(new ValidationIssue(
-                    "REVISION_DE_VENTA_NO_DISPONIBLE", "id", "La revisión de ventas todavía no está disponible.")));
-        }
 
         PriceSeries series = prices.load(trade.getIsin());
         if (series.upTo(trade.getDate()).isEmpty()) {
@@ -48,14 +47,27 @@ public class ReviewService {
         }
 
         LocalDate valuation = valuationDate(trade).orElse(trade.getDate());
-        // Si otro instrumento va muy por detrás, la fecha común puede quedar antes de esta compra: entonces
+        // Si otro instrumento va muy por detrás, la fecha común puede quedar antes de esta operación: entonces
         // no hay ningún plazo cumplido que mostrar.
         if (valuation.isBefore(trade.getDate())) {
             valuation = trade.getDate();
         }
 
-        PurchaseAnalysis analysis = PurchaseAnalyzer.analyze(series, trade.getDate(), valuation);
-        return Optional.of(TradeReview.of(TradeView.of(trade), analysis));
+        if (trade.getType() == TradeType.BUY) {
+            PurchaseAnalysis analysis = PurchaseAnalyzer.analyze(series, trade.getDate(), valuation);
+            return Optional.of(TradeReview.of(TradeView.of(trade), analysis));
+        }
+        return Optional.of(reviewSale(trade, series, valuation));
+    }
+
+    private Review reviewSale(OperationEntity sale, PriceSeries series, LocalDate valuation) {
+        FifoLedger.Result ledger = FifoLedger.compute(
+                operations.findByPortfolioIdAndIsin(sale.getPortfolioId(), sale.getIsin()).stream()
+                        .map(e -> new ExistingTrade(e.getId(), e.getDate(), e.getType(), e.getQuantity(), e.getPrice()))
+                        .toList());
+        BigDecimal proceeds = Proceeds.of(sale.getQuantity(), sale.getPrice(), sale.getCommission(), sale.getAmountEur());
+        SaleAnalysis analysis = SaleAnalyzer.analyze(series, sale.getDate(), valuation, sale.getQuantity(), proceeds);
+        return SaleReview.of(TradeView.of(sale), analysis, ledger.realizedGain(sale.getId()), ledger.consumedBy(sale.getId()));
     }
 
     private Optional<LocalDate> valuationDate(OperationEntity reviewed) {

@@ -26,13 +26,14 @@ public record TradeReview(
         ContextView context,
         List<HorizonView> horizons,
         DrawdownView worstDrawdown,
-        List<NoteView> notes) {
+        List<NoteView> notes) implements Review {
 
     /** {@code months} es 12 si el contexto es completo y entre 3 y 11 si es parcial. */
     public record ContextView(
             BigDecimal positionVsMean, BigDecimal positionInRange, BigDecimal distanceToMax, int months, boolean complete) {
     }
 
+    /** Resultado a un plazo. En una venta es la variación del precio <b>después</b> de vender. */
     public record HorizonView(
             int months, LocalDate targetDate, boolean available, BigDecimal returnFraction, LocalDate closeDate) {
     }
@@ -57,15 +58,15 @@ public record TradeReview(
                 analysis.notes().stream().map(TradeReview::noteOf).toList());
     }
 
-    private static ContextView contextOf(EntryContext c) {
+    static ContextView contextOf(EntryContext c) {
         return new ContextView(c.positionVsMean(), c.positionInRange(), c.distanceToMax(), c.months(), c.complete());
     }
 
-    private static HorizonView horizonOf(HorizonResult h) {
+    static HorizonView horizonOf(HorizonResult h) {
         return new HorizonView(h.months(), h.targetDate(), h.available(), h.returnFraction(), h.closeDate());
     }
 
-    private static NoteView noteOf(AnalysisNote n) {
+    static NoteView noteOf(AnalysisNote n) {
         return new NoteView(n.code().name(), n.detail());
     }
 }
