@@ -23,7 +23,7 @@ final class Holdings {
      * Orden de las operaciones: por fecha; el mismo día, primero las compras (se puede comprar y vender
      * el mismo día); y a igualdad, por id, con las que aún no tienen id (la nueva) al final.
      */
-    private static final Comparator<ExistingTrade> ORDER = Comparator
+    static final Comparator<ExistingTrade> ORDER = Comparator
             .comparing(ExistingTrade::date)
             .thenComparing(t -> t.type() == TradeType.BUY ? 0 : 1)
             .thenComparing(ExistingTrade::id, Comparator.nullsLast(Comparator.naturalOrder()));

@@ -136,25 +136,38 @@ public final class TradeValidator {
 
     // ---- ventas y duplicados -------------------------------------------------------------------
 
+    /**
+     * Ninguna venta debe quedar por encima de lo comprado hasta su fecha, con esta operación incluida.
+     * Vale para cualquier tipo: al editar una compra (menos cantidad, fecha posterior) también puede
+     * dejar sin cobertura una venta que ya existía.
+     */
     private static void checkCoverage(
             LocalDate date, TradeType type, BigDecimal quantity, TradeContext context, List<ValidationIssue> errors) {
-        if (type != TradeType.SELL) {
-            return;
-        }
         List<ExistingTrade> all = new ArrayList<>(context.existing());
         all.add(new ExistingTrade(null, date, type, quantity, BigDecimal.ONE));
         Optional<Holdings.Shortfall> shortfall = Holdings.firstShortfall(all);
         if (shortfall.isEmpty()) {
             return;
         }
-        BigDecimal held = Holdings.heldOn(context.existing(), date).max(BigDecimal.ZERO);
-        if (shortfall.get().date().equals(date)) {
+        if (type == TradeType.SELL && shortfall.get().date().equals(date)) {
+            BigDecimal held = Holdings.heldOn(context.existing(), date).max(BigDecimal.ZERO);
             errors.add(issue("VENTA_SUPERA_LO_COMPRADO", "quantity", "Vendes " + plain(quantity)
                     + " unidades, pero a fecha " + date + " solo tienes " + plain(held) + "."));
         } else {
-            errors.add(issue("VENTA_SUPERA_LO_COMPRADO", "quantity", "Esta venta dejaría sin cobertura la venta del "
-                    + shortfall.get().date() + ": ya no tendrías unidades suficientes."));
+            errors.add(issue("VENTA_SUPERA_LO_COMPRADO", "quantity", "Con esta operación la venta del "
+                    + shortfall.get().date() + " se quedaría sin unidades suficientes."));
         }
+    }
+
+    /**
+     * Comprueba que, al quitar una operación (borrarla o moverla a otro instrumento), las que quedan
+     * siguen cubiertas: no se puede borrar una compra de la que depende una venta.
+     *
+     * @param remaining las operaciones del instrumento <b>sin</b> la que se quita
+     */
+    public static Optional<ValidationIssue> validateRemoval(List<ExistingTrade> remaining) {
+        return Holdings.firstShortfall(remaining).map(shortfall -> issue("QUITAR_DEJA_VENTA_SIN_COBERTURA", "id",
+                "Sin esta operación, la venta del " + shortfall.date() + " se quedaría sin unidades suficientes."));
     }
 
     private static void checkDuplicate(

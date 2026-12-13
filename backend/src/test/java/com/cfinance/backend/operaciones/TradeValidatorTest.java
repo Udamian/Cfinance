@@ -296,6 +296,45 @@ class TradeValidatorTest {
         assertTrue(TradeValidator.validate(buy("2025-06-30", "5", "110"), context(sold(1, "2025-07-01", "1", "111"))).errors().isEmpty());
     }
 
+    @Test
+    void editingAPurchaseCannotLeaveALaterSaleUncovered() {
+        // Al editar la compra de 10 a 3, el resto de operaciones (la venta de 4) llega como «existentes».
+        TradeValidation v = TradeValidator.validate(
+                buy("2025-06-30", "3", "110"), context(sold(2, "2025-07-01", "4", "111")));
+
+        assertEquals(List.of("VENTA_SUPERA_LO_COMPRADO"), errors(v));
+        assertTrue(v.errors().get(0).message().contains("2025-07-01"), v.errors().get(0).message());
+    }
+
+    @Test
+    void editingAPurchaseToAnEnoughQuantityIsAccepted() {
+        assertTrue(TradeValidator.validate(
+                buy("2025-06-30", "4", "110"), context(sold(2, "2025-07-01", "4", "111"))).valid());
+    }
+
+    @Test
+    void movingAPurchaseAfterItsSaleIsRejected() {
+        assertEquals(List.of("VENTA_SUPERA_LO_COMPRADO"), errors(TradeValidator.validate(
+                buy("2025-07-02", "10", "112"), context(sold(2, "2025-07-01", "4", "111")))));
+    }
+
+    @Test
+    void removingAPurchaseThatASaleDependsOnIsRejected() {
+        var issue = TradeValidator.validateRemoval(List.of(sold(2, "2025-07-01", "4", "111")));
+
+        assertEquals("QUITAR_DEJA_VENTA_SIN_COBERTURA", issue.orElseThrow().code());
+        assertTrue(issue.get().message().contains("2025-07-01"));
+    }
+
+    @Test
+    void removingASaleOrAnUnneededPurchaseIsFine() {
+        assertTrue(TradeValidator.validateRemoval(List.of(bought(1, "2025-06-30", "10", "110"))).isEmpty());
+        assertTrue(TradeValidator.validateRemoval(List.of(
+                bought(1, "2025-06-30", "10", "110"), bought(3, "2025-06-30", "5", "110"),
+                sold(2, "2025-07-01", "4", "111"))).isEmpty());
+        assertTrue(TradeValidator.validateRemoval(List.of()).isEmpty());
+    }
+
     // ---- duplicados -----------------------------------------------------------------------------
 
     @Test
