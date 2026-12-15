@@ -65,10 +65,14 @@ public final class PurchaseAnalyzer {
 
         LocalDate drawdownEnd = purchaseDate.plusMonths(DRAWDOWN_MONTHS);
         boolean drawdownComplete = !drawdownEnd.isAfter(valuationDate);
-        BigDecimal lowest = available.between(purchaseDate, drawdownComplete ? drawdownEnd : valuationDate).stream()
-                .map(PricePoint::close)
-                .reduce(entry.close(), BigDecimal::min);
-        BigDecimal worstDrawdown = Fractions.change(lowest, entry.close());
+        // Spec §9: sin los 12 meses completos no hay peor caída (un mínimo parcial engañaría).
+        BigDecimal worstDrawdown = null;
+        if (drawdownComplete) {
+            BigDecimal lowest = available.between(purchaseDate, drawdownEnd).stream()
+                    .map(PricePoint::close)
+                    .reduce(entry.close(), BigDecimal::min);
+            worstDrawdown = Fractions.change(lowest, entry.close());
+        }
 
         // Primera fecha de la que depende el análisis: la ventana del contexto o, sin contexto, la entrada.
         LocalDate earliestUsed = context.isPresent()

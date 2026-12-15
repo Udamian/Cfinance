@@ -38,7 +38,7 @@ public record TradeReview(
             int months, LocalDate targetDate, boolean available, BigDecimal returnFraction, LocalDate closeDate) {
     }
 
-    /** {@code complete} es falso mientras no hayan pasado los 12 meses desde la compra. */
+    /** {@code fraction} es {@code null} (y {@code complete} falso) mientras no hayan pasado los 12 meses desde la compra. */
     public record DrawdownView(BigDecimal fraction, boolean complete) {
     }
 

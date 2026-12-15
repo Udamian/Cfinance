@@ -165,7 +165,7 @@ class ReviewApiTest {
         // 1 y 3 meses ya cumplidos; 12 meses (2026-06-30) todavía no.
         assertNumbers(body, "returnFraction", "0.1", "-0.1");
         assertTrue(body.contains("\"months\":12,\"targetDate\":\"2026-06-30\",\"available\":false"), body);
-        assertTrue(body.contains("\"worstDrawdown\":{\"fraction\":-0.3"), body);
+        assertTrue(body.contains("\"worstDrawdown\":{\"fraction\":null"), body);
         assertTrue(body.contains("\"complete\":false},\"notes\""), body);
     }
 

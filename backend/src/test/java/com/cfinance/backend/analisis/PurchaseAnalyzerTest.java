@@ -62,10 +62,10 @@ class PurchaseAnalyzerTest {
     }
 
     @Test
-    void worstDrawdownIsPartialWhileTheTwelveMonthsAreRunning() {
+    void worstDrawdownIsNotReportedWhileTheTwelveMonthsAreRunning() {
         PurchaseAnalysis analysis = PurchaseAnalyzer.analyze(SERIES, date("2025-06-30"), date("2025-10-15"));
 
-        assertFraction("-0.3", analysis.worstDrawdown());
+        assertEquals(null, analysis.worstDrawdown());
         assertFalse(analysis.worstDrawdownComplete());
     }
 
@@ -82,7 +82,7 @@ class PurchaseAnalyzerTest {
         PurchaseAnalysis analysis = PurchaseAnalyzer.analyze(SERIES, date("2025-06-30"), date("2025-06-30"));
 
         assertTrue(analysis.horizons().stream().noneMatch(HorizonResult::available));
-        assertFraction("0", analysis.worstDrawdown());
+        assertEquals(null, analysis.worstDrawdown());
         assertFalse(analysis.worstDrawdownComplete());
     }
 
