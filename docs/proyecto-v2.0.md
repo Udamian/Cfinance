@@ -366,7 +366,7 @@ Documentada con springdoc (Swagger). Los tipos de TypeScript del front se genera
 | `GET /portfolio/evolution` | Evolución diaria del valor de las inversiones, su coste acumulado y el efectivo. |
 | `GET /scenarios?isin=&horizon=` | Distribución histórica y riesgo. |
 | `/cash` | Crear, consultar, modificar y borrar tramos de efectivo. |
-| `GET /backup`, `POST /backup/restore` | Exportar e importar en JSON las operaciones, el efectivo y los ajustes de una cartera propia (copia de seguridad, no importación del bróker). |
+| `GET /backup`, `POST /backup/restore` | Exportar e importar en JSON las operaciones, el efectivo y los ajustes de una cartera propia (copia de seguridad, no importación del bróker). Restaurar crea siempre una cartera nueva, exige que los instrumentos estén dados de alta (no sus precios) y no deja nada a medias si falla. |
 | `GET /settings`, `PUT /settings` | Ajustes de la cartera (alternativa por defecto y umbrales). |
 
 ## 14. Pantallas y comportamiento en la demo

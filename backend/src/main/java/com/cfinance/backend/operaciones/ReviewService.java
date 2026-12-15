@@ -46,12 +46,7 @@ public class ReviewService {
                             + ". Lanza el recolector o revisa la fecha de la operación.")));
         }
 
-        LocalDate valuation = valuationDate(trade).orElse(trade.getDate());
-        // Si otro instrumento va muy por detrás, la fecha común puede quedar antes de esta operación: entonces
-        // no hay ningún plazo cumplido que mostrar.
-        if (valuation.isBefore(trade.getDate())) {
-            valuation = trade.getDate();
-        }
+        LocalDate valuation = valuationDateOf(trade);
 
         if (trade.getType() == TradeType.BUY) {
             PurchaseAnalysis analysis = PurchaseAnalyzer.analyze(series, trade.getDate(), valuation);
@@ -68,6 +63,16 @@ public class ReviewService {
         BigDecimal proceeds = Proceeds.of(sale.getQuantity(), sale.getPrice(), sale.getCommission(), sale.getAmountEur());
         SaleAnalysis analysis = SaleAnalyzer.analyze(series, sale.getDate(), valuation, sale.getQuantity(), proceeds);
         return SaleReview.of(TradeView.of(sale), analysis, ledger.realizedGain(sale.getId()), ledger.consumedBy(sale.getId()));
+    }
+
+    /**
+     * Fecha de valoración de la revisión de una operación. Si otro instrumento va muy por detrás, la fecha
+     * común puede quedar antes de la operación: entonces no hay ningún plazo cumplido que mostrar y se usa la
+     * fecha de la propia operación.
+     */
+    public LocalDate valuationDateOf(OperationEntity trade) {
+        LocalDate valuation = valuationDate(trade).orElse(trade.getDate());
+        return valuation.isBefore(trade.getDate()) ? trade.getDate() : valuation;
     }
 
     private Optional<LocalDate> valuationDate(OperationEntity reviewed) {

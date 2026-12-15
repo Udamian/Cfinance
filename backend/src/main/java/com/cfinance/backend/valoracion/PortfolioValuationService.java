@@ -11,6 +11,7 @@ import com.cfinance.backend.instrumentos.InstrumentEntity;
 import com.cfinance.backend.instrumentos.InstrumentRepository;
 import com.cfinance.backend.operaciones.OperationEntity;
 import com.cfinance.backend.operaciones.OperationRepository;
+import com.cfinance.backend.operaciones.PurchaseCost;
 import com.cfinance.backend.operaciones.TradeType;
 import com.cfinance.backend.precios.PriceSeriesRepository;
 import com.cfinance.backend.validacion.RequestRejectedException;

@@ -30,6 +30,19 @@ public final class TradeValidator {
     }
 
     public static TradeValidation validate(TradeRequest request, TradeContext context) {
+        return validate(request, context, true);
+    }
+
+    /**
+     * Las mismas reglas del formulario y de cobertura de las ventas, pero sin comparar con los precios: al
+     * restaurar una copia de seguridad los precios pueden no estar descargados todavía. La serie de
+     * {@code context} se ignora.
+     */
+    public static TradeValidation validateForRestore(TradeRequest request, TradeContext context) {
+        return validate(request, context, false);
+    }
+
+    private static TradeValidation validate(TradeRequest request, TradeContext context, boolean checkPrices) {
         List<ValidationIssue> errors = new ArrayList<>();
         List<ValidationIssue> warnings = new ArrayList<>();
 
@@ -67,7 +80,7 @@ public final class TradeValidator {
                     "El motivo admite como máximo " + MAX_MOTIVE_LENGTH + " caracteres."));
         }
 
-        if (!isin.isEmpty() && context.instrumentKnown() && dateUsable) {
+        if (checkPrices && !isin.isEmpty() && context.instrumentKnown() && dateUsable) {
             checkAgainstPrices(date, price, context, errors, warnings);
         }
 

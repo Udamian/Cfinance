@@ -1,4 +1,4 @@
-package com.cfinance.backend.valoracion;
+package com.cfinance.backend.operaciones;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

@@ -20,10 +20,12 @@ class TradeController {
 
     private final TradeService service;
     private final ReviewService reviews;
+    private final CompareService comparisons;
 
-    TradeController(TradeService service, ReviewService reviews) {
+    TradeController(TradeService service, ReviewService reviews, CompareService comparisons) {
         this.service = service;
         this.reviews = reviews;
+        this.comparisons = comparisons;
     }
 
     @PostMapping
@@ -62,5 +64,11 @@ class TradeController {
             return ResponseEntity.ok(review.get());
         }
         return ResponseEntity.notFound().build();
+    }
+
+    @GetMapping("/{id}/compare")
+    ResponseEntity<TradeComparison> compare(
+            @PathVariable("id") Long id, @RequestParam(name = "alt", required = false) String alt) {
+        return comparisons.compare(id, alt).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 }

@@ -29,6 +29,9 @@ public class PortfolioEntity {
     @Column(name = "es_demo", nullable = false)
     private boolean demo;
 
+    @Column(name = "alternativa_defecto", length = 12)
+    private String defaultAlternative;
+
     @Column(name = "umbral_dato_antiguo", nullable = false)
     private int staleDays;
 
@@ -45,6 +48,12 @@ public class PortfolioEntity {
         this.priceDeviationPct = DEFAULT_PRICE_DEVIATION_PCT;
     }
 
+    void updateSettings(String defaultAlternative, int staleDays, BigDecimal priceDeviationPct) {
+        this.defaultAlternative = defaultAlternative;
+        this.staleDays = staleDays;
+        this.priceDeviationPct = priceDeviationPct;
+    }
+
     public Long getId() {
         return id;
     }
@@ -55,6 +64,11 @@ public class PortfolioEntity {
 
     public boolean isDemo() {
         return demo;
+    }
+
+    /** ISIN de la alternativa por defecto del comparador, o {@code null} si no hay ninguna. */
+    public String getDefaultAlternative() {
+        return defaultAlternative;
     }
 
     public int getStaleDays() {

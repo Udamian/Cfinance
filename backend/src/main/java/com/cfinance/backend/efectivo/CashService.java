@@ -70,6 +70,45 @@ public class CashService {
         return true;
     }
 
+    /** Los tramos de la cartera para la copia de seguridad, por nombre y fecha. */
+    @Transactional(readOnly = true)
+    public List<CashBackupItem> export(Long portfolioId) {
+        return cash.findByPortfolioIdOrderByNameAscSinceAsc(portfolioId).stream()
+                .map(e -> new CashBackupItem(e.getName(), e.getSince(), e.getBalance(), e.getTae()))
+                .toList();
+    }
+
+    /**
+     * Guarda los tramos de una copia en una cartera. Se valida cada uno y se rechazan todos los problemas a la
+     * vez, con {@code field} como {@code cash[2].balance}.
+     */
+    @Transactional
+    public int restore(Long portfolioId, List<CashBackupItem> items) {
+        LocalDate today = LocalDate.now(clock);
+        List<ValidationIssue> errors = new java.util.ArrayList<>();
+        List<CashDraft> drafts = new java.util.ArrayList<>();
+        java.util.Set<String> keys = new java.util.HashSet<>();
+        for (int i = 0; i < items.size(); i++) {
+            CashBackupItem item = items.get(i);
+            CashValidator.Result result = CashValidator.validate(
+                    new CashRequest(portfolioId, item.name(), item.since(), item.balance(), item.tae()), today);
+            final int index = i;
+            result.errors().forEach(e -> errors.add(new ValidationIssue(e.code(), "cash[" + index + "]." + e.field(), e.message())));
+            if (result.draft() != null) {
+                if (!keys.add(result.draft().name() + "|" + result.draft().since())) {
+                    errors.add(new ValidationIssue("TRAMO_DUPLICADO", "cash[" + i + "].since",
+                            "Hay dos tramos de «" + result.draft().name() + "» que empiezan el " + result.draft().since() + "."));
+                }
+                drafts.add(result.draft());
+            }
+        }
+        if (!errors.isEmpty()) {
+            throw RequestRejectedException.unprocessable(errors);
+        }
+        drafts.forEach(d -> cash.save(new CashEntity(portfolioId, d)));
+        return drafts.size();
+    }
+
     private CashDraft validated(CashRequest request) {
         CashValidator.Result result = CashValidator.validate(request, LocalDate.now(clock));
         if (!result.errors().isEmpty()) {
