@@ -54,6 +54,16 @@ La **fecha de valoración** es la menor de las últimas fechas de precio de los 
 
 El **coste** es `importe_eur` si existe y, si no, cantidad × precio + comisión. Con ventas parciales, un lote conserva la fracción de su coste que queda (FIFO). El efectivo vale saldo × (1 + TAE)^(días / 365) desde el inicio del tramo y es independiente de las operaciones. Sin posiciones abiertas la evolución llega hasta la última operación.
 
+## Documentación de la API (Swagger)
+
+La API se documenta con springdoc 3.3.0, que declara soporte de Spring Boot 4. Está **apagada por defecto**: se enciende con el perfil `swagger`.
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=swagger"
+```
+
+Con la base de datos levantada, Swagger UI queda en http://127.0.0.1:8080/swagger-ui.html y el OpenAPI en JSON en http://127.0.0.1:8080/v3/api-docs (de ahí se generarán los tipos del front y el Swagger estático de la demo). Pendiente de comprobar en una máquina con Maven: la compatibilidad exacta con Boot 4.2.0; si diera problemas, basta con cambiar la versión de la dependencia en `pom.xml`.
+
 ## Ajustes y copia de seguridad
 
 | Ruta | Qué hace |
