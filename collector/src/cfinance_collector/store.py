@@ -18,7 +18,19 @@ import psycopg
 # tabla -> columnas que el recolector lee o escribe
 CONTRACT: dict[str, frozenset[str]] = {
     "cotizacion": frozenset(
-        {"id", "simbolo", "mercado", "divisa", "primera_fecha", "ultima_fecha", "ultima_descarga_en", "ultimo_error"}
+        {
+            "id",
+            "isin",
+            "rol",
+            "simbolo",
+            "mercado",
+            "divisa",
+            "primera_fecha",
+            "ultima_fecha",
+            "ultima_descarga_en",
+            "ultimo_error",
+            "desviacion_media",
+        }
     ),
     "precio_diario": frozenset({"cotizacion_id", "fecha", "cierre", "cierre_ajustado", "fuente", "descargado_en"}),
 }
@@ -32,6 +44,8 @@ class Cotizacion:
     simbolo: str
     mercado: str
     divisa: str
+    isin: str
+    rol: str
 
 
 @dataclass(frozen=True)
@@ -71,9 +85,55 @@ def rows_from_frame(frame: Any) -> list[PriceRow]:
 
 def find_cotizacion(conn: psycopg.Connection, symbol: str) -> Cotizacion | None:
     row = conn.execute(
-        "SELECT id, simbolo, mercado, divisa FROM cotizacion WHERE simbolo = %s", (symbol,)
+        "SELECT id, simbolo, mercado, divisa, isin, rol FROM cotizacion WHERE simbolo = %s", (symbol,)
     ).fetchone()
     return Cotizacion(*row) if row else None
+
+
+def all_symbols(conn: psycopg.Connection) -> list[str]:
+    """Todos los símbolos dados de alta, con la referencia de cada instrumento antes que su respaldo."""
+    rows = conn.execute(
+        "SELECT simbolo FROM cotizacion ORDER BY isin, CASE rol WHEN 'referencia' THEN 0 ELSE 1 END"
+    ).fetchall()
+    return [r[0] for r in rows]
+
+
+def last_rows(conn: psycopg.Connection, cotizacion_id: int, count: int) -> list[PriceRow]:
+    """Los últimos ``count`` cierres guardados, del más reciente al más antiguo."""
+    rows = conn.execute(
+        "SELECT fecha, cierre, cierre_ajustado FROM precio_diario WHERE cotizacion_id = %s "
+        "ORDER BY fecha DESC LIMIT %s",
+        (cotizacion_id, count),
+    ).fetchall()
+    return [PriceRow(fecha=r[0], cierre=r[1], cierre_ajustado=r[2]) for r in rows]
+
+
+DEVIATION_QUANTUM = Decimal("0.00000001")
+
+
+def refresh_backup_deviation(conn: psycopg.Connection, isin: str) -> Decimal | None:
+    """Recalcula la desviación media del respaldo de ``isin`` frente a su referencia y la guarda.
+
+    Es la media de ``|respaldo - referencia| / referencia`` en los días en que existen las dos series
+    (documento v2.0, sección 7.5), como fracción. Devuelve ``None`` si el instrumento no tiene respaldo o
+    las series no tienen ningún día en común (y entonces deja la columna vacía).
+    """
+    backup = conn.execute("SELECT id FROM cotizacion WHERE isin = %s AND rol = 'respaldo'", (isin,)).fetchone()
+    if backup is None:
+        return None
+    average = conn.execute(
+        """
+        SELECT avg(abs(b.cierre - r.cierre) / r.cierre)
+          FROM precio_diario b
+          JOIN cotizacion c ON c.isin = %s AND c.rol = 'referencia'
+          JOIN precio_diario r ON r.cotizacion_id = c.id AND r.fecha = b.fecha
+         WHERE b.cotizacion_id = %s
+        """,
+        (isin, backup[0]),
+    ).fetchone()[0]
+    deviation = None if average is None else Decimal(average).quantize(DEVIATION_QUANTUM)
+    conn.execute("UPDATE cotizacion SET desviacion_media = %s WHERE id = %s", (deviation, backup[0]))
+    return deviation
 
 
 def upsert_prices(conn: psycopg.Connection, cotizacion_id: int, rows: Iterable[PriceRow], source: str) -> int:
