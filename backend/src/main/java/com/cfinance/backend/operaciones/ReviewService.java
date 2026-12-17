@@ -1,5 +1,7 @@
 package com.cfinance.backend.operaciones;
 
+import com.cfinance.backend.analisis.MonthTiming;
+import com.cfinance.backend.analisis.MonthTimingCalculator;
 import com.cfinance.backend.analisis.PriceSeries;
 import com.cfinance.backend.analisis.PurchaseAnalysis;
 import com.cfinance.backend.analisis.PurchaseAnalyzer;
@@ -50,7 +52,8 @@ public class ReviewService {
 
         if (trade.getType() == TradeType.BUY) {
             PurchaseAnalysis analysis = PurchaseAnalyzer.analyze(series, trade.getDate(), valuation);
-            return Optional.of(TradeReview.of(TradeView.of(trade), analysis));
+            MonthTiming timing = MonthTimingCalculator.compute(series, trade.getDate(), analysis.entryClose(), valuation);
+            return Optional.of(TradeReview.of(TradeView.of(trade), analysis, timing));
         }
         return Optional.of(reviewSale(trade, series, valuation));
     }

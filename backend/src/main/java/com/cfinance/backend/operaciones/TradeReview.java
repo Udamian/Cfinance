@@ -3,6 +3,7 @@ package com.cfinance.backend.operaciones;
 import com.cfinance.backend.analisis.AnalysisNote;
 import com.cfinance.backend.analisis.EntryContext;
 import com.cfinance.backend.analisis.HorizonResult;
+import com.cfinance.backend.analisis.MonthTiming;
 import com.cfinance.backend.analisis.PurchaseAnalysis;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -26,6 +27,7 @@ public record TradeReview(
         ContextView context,
         List<HorizonView> horizons,
         DrawdownView worstDrawdown,
+        TimingView timing,
         List<NoteView> notes) implements Review {
 
     /** {@code months} es 12 si el contexto es completo y entre 3 y 11 si es parcial. */
@@ -42,10 +44,21 @@ public record TradeReview(
     public record DrawdownView(BigDecimal fraction, boolean complete) {
     }
 
+    /**
+     * Timing frente a azar (sección 11, punto 7). {@code percentileHigher} es la fracción de días del mes con un
+     * cierre más alto que el de entrada (cuanto mayor, mejor entrada); {@code differenceFromMean} es la entrada
+     * frente a la media del mes. Con {@code available} falso (mes sin terminar) los números son {@code null}.
+     * Es una medida tosca, que no distingue habilidad de suerte.
+     */
+    public record TimingView(
+            String month, boolean available, int tradingDays, BigDecimal percentileHigher, BigDecimal meanClose,
+            BigDecimal differenceFromMean) {
+    }
+
     public record NoteView(String code, String detail) {
     }
 
-    static TradeReview of(TradeView trade, PurchaseAnalysis analysis) {
+    static TradeReview of(TradeView trade, PurchaseAnalysis analysis, MonthTiming timing) {
         ContextView context = analysis.context().map(TradeReview::contextOf).orElse(null);
         return new TradeReview(
                 trade,
@@ -55,6 +68,8 @@ public record TradeReview(
                 context,
                 analysis.horizons().stream().map(TradeReview::horizonOf).toList(),
                 new DrawdownView(analysis.worstDrawdown(), analysis.worstDrawdownComplete()),
+                new TimingView(timing.month(), timing.available(), timing.tradingDays(), timing.percentileHigher(),
+                        timing.meanClose(), timing.differenceFromMean()),
                 analysis.notes().stream().map(TradeReview::noteOf).toList());
     }
 

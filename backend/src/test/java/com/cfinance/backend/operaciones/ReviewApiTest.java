@@ -142,7 +142,12 @@ class ReviewApiTest {
         assertTrue(body.contains("\"targetDate\":\"2026-06-30\""), body);
         assertNumbers(body, "fraction", "-0.3");
         assertTrue(body.contains("\"worstDrawdown\":{\"fraction\":-0.3"), body);
-        assertTrue(body.contains("\"complete\":true},\"notes\":[]"), body);
+        // Junio de 2025 solo tiene un cierre en la serie (el de la compra): ningún día por encima y entrada igual a la media.
+        assertTrue(body.contains("\"complete\":true},\"timing\":{\"month\":\"2025-06\",\"available\":true,\"tradingDays\":1"), body);
+        assertNumbers(body, "percentileHigher", "0");
+        assertNumbers(body, "meanClose", "110");
+        assertNumbers(body, "differenceFromMean", "0");
+        assertTrue(body.contains("\"notes\":[]"), body);
     }
 
     @Test
@@ -166,7 +171,7 @@ class ReviewApiTest {
         assertNumbers(body, "returnFraction", "0.1", "-0.1");
         assertTrue(body.contains("\"months\":12,\"targetDate\":\"2026-06-30\",\"available\":false"), body);
         assertTrue(body.contains("\"worstDrawdown\":{\"fraction\":null"), body);
-        assertTrue(body.contains("\"complete\":false},\"notes\""), body);
+        assertTrue(body.contains("\"complete\":false},\"timing\":{"), body);
     }
 
     @Test
