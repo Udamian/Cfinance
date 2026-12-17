@@ -49,6 +49,16 @@ public class ListingEntity {
         this.currency = "EUR";
     }
 
+    /** Cambia el símbolo (y con él el mercado). Solo es seguro si todavía no hay precios guardados. */
+    void changeSymbol(Market market, String symbol) {
+        this.market = market.name();
+        this.symbol = symbol;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
     public String getIsin() {
         return isin;
     }

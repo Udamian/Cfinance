@@ -38,6 +38,11 @@ public class InstrumentEntity {
         this.inCatalog = inCatalog;
     }
 
+    void update(String name, LocalDate launchDate) {
+        this.name = name;
+        this.launchDate = launchDate;
+    }
+
     public String getIsin() {
         return isin;
     }

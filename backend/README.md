@@ -16,8 +16,9 @@ Para arrancarlo junto a la base de datos, desde la raíz del repositorio: `docke
 |---|---|
 | `GET /instruments`, `GET /instruments/{isin}` | Lista o consulta instrumentos con sus listados. |
 | `POST /instruments` | Alta: `isin`, `name`, `accumulating`, `referenceSymbol` (Xetra, `.DE`), opcionales `backupSymbol` (Milán, `.MI`) y `launchDate`. |
+| `PUT /instruments/{isin}` | Edita nombre, fecha de lanzamiento y símbolos con el mismo cuerpo que el alta (`isin` es opcional, y si va tiene que ser el de la ruta: `ISIN_NO_CAMBIABLE`). Se puede añadir un respaldo cuando no lo había. Un símbolo **con precios guardados** no se cambia ni se quita (`409 SIMBOLO_CON_PRECIOS`): los precios quedarían bajo otro valor. |
 
-Errores: `422` si incumple una regla (ISIN con dígito de control incorrecto, ETF de distribución, símbolo que no sea `.DE`/`.MI`…) y `409` si el ISIN o un símbolo ya existen. El cuerpo es `{"errors":[{"code","field","message"}]}`.
+Errores: `404` si el instrumento no existe (solo en `PUT`), `422` si incumple una regla (ISIN con dígito de control incorrecto, ETF de distribución, símbolo que no sea `.DE`/`.MI`…) y `409` si el ISIN o un símbolo ya existen. El cuerpo es `{"errors":[{"code","field","message"}]}`.
 
 El alta **no descarga precios**: después se lanza el recolector (`cfinance-collect SÍMBOLO`). Que el listado cotice en euros lo comprueba el recolector al descargar.
 
@@ -30,13 +31,15 @@ El alta **no descarga precios**: después se lanza el recolector (`cfinance-coll
 | `GET /trades?portfolioId=`, `GET /trades/{id}` | Lista (la más reciente primero) o consulta. |
 | `PUT /trades/{id}`, `DELETE /trades/{id}` | Corrige o borra una operación. Se revalida todo el instrumento (no se puede dejar sin compra una venta) y se recalculan los lotes. No se puede mover a otra cartera. |
 | `GET /trades/{id}/compare?alt=` | La misma compra frente a un ETF del catálogo (sección 11.4): con el mismo dinero, qué habrían valido el activo y la alternativa a 1, 3 y 12 meses. La diferencia es alternativa menos activo (euros y fracción). Sin `alt`, la alternativa por defecto de los ajustes o, si es el propio activo, la siguiente del catálogo. Solo compras. |
-| `GET /trades/{id}/review` | Revisión de una compra (contexto de entrada, resultados a 1, 3 y 12 meses, peor caída —`null` hasta que pasan los 12 meses— y notas) o de una venta (contexto de salida, variación del precio tras vender, plusvalía FIFO y valor si se hubiera mantenido). |
+| `GET /trades/{id}/review` | Revisión de una compra (contexto de entrada, resultados a 1, 3 y 12 meses, peor caída —`null` hasta que pasan los 12 meses—, timing del mes y notas) o de una venta (contexto de salida, variación del precio tras vender, plusvalía FIFO y valor si se hubiera mantenido). |
 
 Las reglas están en `TradeValidator` (sección 12 del documento). Los **errores** (entre ellos, que el instrumento aún no tenga precios descargados) dan `422` y no guardan nada; los **avisos** (precio distinto del cierre, día sin cotización, operación duplicada, dato antiguo) se guardan y vienen en `warnings`:
 
 ```json
 {"trade": {"id": 1, "type": "BUY", "...": "..."}, "warnings": [{"code": "PRECIO_DISTINTO_DEL_CIERRE", "field": "price", "message": "..."}]}
 ```
+
+El **timing del mes** (solo compras, sección 11.7) sitúa el cierre de entrada entre los cierres del mes natural de la compra: `percentileHigher` es la fracción de días del mes que cerraron por encima (0 = compró en el máximo del mes), `meanClose` el cierre medio del mes y `differenceFromMean` lo que el cierre de entrada se aleja de esa media (negativo = compró por debajo). `available` es `false` hasta que la fecha de valoración alcanza el último día del mes. Es una medida, no un juicio: con un solo mes no distingue habilidad de suerte.
 
 La revisión devuelve **fracciones** (0,0345 es un 3,45 %) y parte del cierre de la serie, no del precio del formulario. La fecha de valoración es la última fecha de precio común a las posiciones abiertas (y al instrumento revisado); un plazo que aún no ha terminado sale con `available: false`. `409` si no hay precios en o antes de la fecha de la operación.
 
@@ -62,7 +65,14 @@ La API se documenta con springdoc 3.3.0, que declara soporte de Spring Boot 4. E
 .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=swagger"
 ```
 
-Con la base de datos levantada, Swagger UI queda en http://127.0.0.1:8080/swagger-ui.html y el OpenAPI en JSON en http://127.0.0.1:8080/v3/api-docs (de ahí se generarán los tipos del front y el Swagger estático de la demo). Pendiente de comprobar en una máquina con Maven: la compatibilidad exacta con Boot 4.2.0; si diera problemas, basta con cambiar la versión de la dependencia en `pom.xml`.
+Con la base de datos levantada, Swagger UI queda en http://127.0.0.1:8080/swagger-ui.html y el OpenAPI en JSON en http://127.0.0.1:8080/v3/api-docs (de ahí se generarán los tipos del front y el Swagger estático de la demo). Comprobado con Spring Boot 4.2.0: arranca, sirve OpenAPI 3.1 y documenta los controladores del backend.
+
+## Precios
+
+| Ruta | Qué hace |
+|---|---|
+| `GET /prices/status` | Una fila por listado (referencia y respaldo): primera y última fecha de precio, `ageDays` (días naturales hasta hoy), `lastDownloadAt`, `lastError` y, en los respaldos, `backupDeviation` (fracción). Lo escribe el recolector; el backend solo lo lee. Un listado sin descargar sale con las fechas a `null`. |
+| `GET /instruments/{isin}/history?portfolioId=&from=` | La serie que usa el análisis (la de referencia y, antes de su primera fecha, la del respaldo; cada punto lleva `backup`) y, si se indica cartera, sus operaciones sobre el instrumento como marcas (`buy`/`sell`). `from` (`AAAA-MM-DD`) recorta el principio. `404` si el instrumento no existe, `422 CARTERA_DESCONOCIDA` si no existe la cartera. |
 
 ## Ajustes y copia de seguridad
 

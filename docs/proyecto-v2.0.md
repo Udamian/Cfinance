@@ -359,8 +359,8 @@ Documentada con springdoc (Swagger). Los tipos de TypeScript del front se genera
 | `GET /trades/{id}/compare?alt=` | La misma inversión frente a un ETF del catálogo. |
 | `GET /instruments` | Lista de instrumentos. |
 | `POST /instruments` | Alta de un instrumento (ISIN, nombre, símbolo Xetra y respaldo opcional); dispara la descarga de su histórico. |
-| `PUT /instruments/{isin}` | Editar símbolos y datos. |
-| `GET /instruments/{isin}/history` | Serie de precios y marcas de las compras de la cartera. |
+| `PUT /instruments/{isin}` | Editar símbolos y datos. Un símbolo con precios guardados no se cambia ni se quita (409); el ISIN no cambia nunca. |
+| `GET /instruments/{isin}/history` | Serie de precios (referencia y, antes de su primera fecha, respaldo, con cada punto marcado) y marcas de las operaciones de la cartera. |
 | `GET /prices/status` | Última fecha de precio y antigüedad por instrumento. |
 | `GET /positions` | Posiciones y valoración a la fecha de valoración. |
 | `GET /portfolio/evolution` | Evolución diaria del valor de las inversiones, su coste acumulado y el efectivo. |

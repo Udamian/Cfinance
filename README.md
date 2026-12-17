@@ -4,7 +4,7 @@ CFinance revisa cada compra de tu cartera con lo que se sabía ese día y lo que
 
 > CFinance reviews every purchase in your portfolio with what was known that day and what happened afterwards; it is not another portfolio tracker.
 
-**Estado:** fase 1 terminada; fase 2 en curso. Hecho en la fase 2: lotes FIFO, revisión de ventas, edición y borrado de operaciones, valoración de la cartera, evolución y efectivo, alternativa comparable, ajustes, copia de seguridad y recolector incremental. Swagger queda como perfil opcional (`swagger`), pendiente de comprobar con Boot 4.2. Falta cerrar la fase: verificar todo con `mvnw verify` y el CI. El README completo, en español e inglés, se escribe en la fase 6.
+**Estado:** fase 1 terminada; fase 2 en curso. Hecho en la fase 2: lotes FIFO, revisión de ventas, edición y borrado de operaciones, valoración de la cartera, evolución y efectivo, alternativa comparable, ajustes, copia de seguridad, recolector incremental, timing del mes, edición de instrumentos, estado de descarga e histórico de precios. Swagger queda como perfil opcional (`swagger`), comprobado con Boot 4.2. Falta cerrar la fase: verificar lo último con `mvnw verify` y el CI. El README completo, en español e inglés, se escribe en la fase 6.
 
 ## Cómo está organizado
 
