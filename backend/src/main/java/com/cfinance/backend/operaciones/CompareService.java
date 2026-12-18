@@ -55,13 +55,64 @@ public class CompareService {
         if (trade.getType() != TradeType.BUY) {
             throw rejected(422, "COMPARAR_SOLO_COMPRAS", "id", "Solo se comparan las compras.");
         }
+        PriceSeries own = ownSeries(trade);
+        return Optional.of(compareWith(trade, own, resolveAlternative(trade, alt)));
+    }
+
+    /**
+     * La compra frente a todos los instrumentos del catálogo (documento v2.0, sección 15.2: la demo estática la
+     * sirve como un único fichero por operación). Los que no tenían precios ese día van aparte, con su motivo.
+     *
+     * @return vacío si la operación no existe
+     */
+    @Transactional(readOnly = true)
+    public Optional<TradeAlternatives> compareAll(Long tradeId) {
+        Optional<OperationEntity> found = operations.findById(tradeId);
+        if (found.isEmpty()) {
+            return Optional.empty();
+        }
+        OperationEntity trade = found.get();
+        if (trade.getType() != TradeType.BUY) {
+            throw rejected(422, "COMPARAR_SOLO_COMPRAS", "id", "Solo se comparan las compras.");
+        }
+        PriceSeries own = ownSeries(trade);
+
+        List<InstrumentEntity> catalog = instruments.findAll().stream()
+                .filter(InstrumentEntity::isInCatalog)
+                .sorted(Comparator.comparing(InstrumentEntity::getIsin))
+                .toList();
+        List<TradeComparison> comparisons = new java.util.ArrayList<>();
+        List<TradeAlternatives.Skipped> skipped = new java.util.ArrayList<>();
+        for (InstrumentEntity candidate : catalog) {
+            if (candidate.getIsin().equals(trade.getIsin())) {
+                continue;
+            }
+            if (prices.load(candidate.getIsin()).upTo(trade.getDate()).isEmpty()) {
+                skipped.add(new TradeAlternatives.Skipped(candidate.getIsin(), candidate.getName(),
+                        "No tenía precios en o antes del " + trade.getDate() + "."));
+                continue;
+            }
+            comparisons.add(compareWith(trade, own, candidate));
+        }
+        PortfolioEntity portfolio = portfolios.findById(trade.getPortfolioId()).orElseThrow();
+        String preferred = AlternativeChoice.defaultFor(
+                trade.getIsin(), portfolio.getDefaultAlternative(), catalog.stream().map(InstrumentEntity::getIsin).toList())
+                .filter(isin -> comparisons.stream().anyMatch(c -> c.alternativeIsin().equals(isin)))
+                .orElse(null);
+        BigDecimal capital = PurchaseCost.of(trade.getQuantity(), trade.getPrice(), trade.getCommission(), trade.getAmountEur());
+        return Optional.of(new TradeAlternatives(TradeView.of(trade), capital, preferred, comparisons, skipped));
+    }
+
+    private PriceSeries ownSeries(OperationEntity trade) {
         PriceSeries own = prices.load(trade.getIsin());
         if (own.upTo(trade.getDate()).isEmpty()) {
             throw rejected(409, "REVISION_SIN_PRECIOS", "id", "No hay precios de este instrumento en o antes del "
                     + trade.getDate() + ". Lanza el recolector o revisa la fecha de la operación.");
         }
+        return own;
+    }
 
-        InstrumentEntity alternative = resolveAlternative(trade, alt);
+    private TradeComparison compareWith(OperationEntity trade, PriceSeries own, InstrumentEntity alternative) {
         PriceSeries altSeries = prices.load(alternative.getIsin());
         if (altSeries.upTo(trade.getDate()).isEmpty()) {
             throw rejected(409, "ALTERNATIVA_SIN_PRECIOS", "alt", alternative.getName()
@@ -81,10 +132,10 @@ public class CompareService {
                 .filter(n -> n.code() == AnalysisNote.Code.CIERRE_ANTERIOR_USADO || n.code() == AnalysisNote.Code.SERIE_RESPALDO)
                 .map(n -> new TradeReview.NoteView(n.code().name(), "alternativa: " + n.detail()))
                 .toList();
-        return Optional.of(new TradeComparison(
+        return new TradeComparison(
                 TradeView.of(trade), alternative.getIsin(), alternative.getName(), capital, valuation,
                 altAnalysis.entryClose(), altAnalysis.entryCloseDate(),
-                AlternativeComparator.compare(capital, ownAnalysis.horizons(), altAnalysis.horizons()), notes));
+                AlternativeComparator.compare(capital, ownAnalysis.horizons(), altAnalysis.horizons()), notes);
     }
 
     private InstrumentEntity resolveAlternative(OperationEntity trade, String alt) {

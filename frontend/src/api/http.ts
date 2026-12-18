@@ -62,6 +62,7 @@ export function httpSource(base: string = DEFAULT_BASE): DataSource {
     updateTrade: (id, body) => request('PUT', `/trades/${id}`, body),
     deleteTrade: (id) => request('DELETE', `/trades/${id}`),
     review: (tradeId) => get(`/trades/${tradeId}/review`),
+    alternatives: (tradeId) => get(`/trades/${tradeId}/alternatives`),
     compare: (tradeId, alt) => get(`/trades/${tradeId}/compare${query({ alt })}`),
 
     positions: (portfolioId) => get(`/positions${query({ portfolioId })}`),

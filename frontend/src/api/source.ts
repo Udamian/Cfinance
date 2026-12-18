@@ -15,6 +15,7 @@ import type {
   Settings,
   SettingsRequest,
   Trade,
+  TradeAlternatives,
   TradeComparison,
   TradeCreated,
   TradeRequest,
@@ -44,6 +45,8 @@ export interface DataSource {
   deleteTrade(id: number): Promise<void>
   review(tradeId: number): Promise<Review>
   compare(tradeId: number, alternativeIsin?: string): Promise<TradeComparison>
+  /** La compra frente a todo el catálogo: es lo que usa el Comparador (y el fichero `compare.json` de la demo). */
+  alternatives(tradeId: number): Promise<TradeAlternatives>
 
   positions(portfolioId: number): Promise<Positions>
   /** Con `isin`, solo ese instrumento (sin efectivo); sin él, toda la cartera. */

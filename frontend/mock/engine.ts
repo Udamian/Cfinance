@@ -5,7 +5,7 @@
  */
 import type {
   CashSegment, Evolution, EvolutionPoint, Instrument, Portfolio, PriceHistory, PriceStatus, Positions, Position,
-  PurchaseReview, SaleReview, Settings, Trade, TradeComparison, HorizonComparison, HorizonResult, Review,
+  PurchaseReview, SaleReview, Settings, Trade, TradeAlternatives, TradeComparison, HorizonComparison, HorizonResult, Review,
 } from '../src/api/types.ts'
 
 export const TODAY = '2026-12-07'
@@ -389,6 +389,24 @@ export function compare(state: State, id: number, alt: string | null): TradeComp
     trade, alternativeIsin: choice, alternativeName: instrument.name, capitalEur: round(capital),
     valuationDate: VALUATION, alternativeEntryClose: other.close, alternativeEntryCloseDate: other.date,
     horizons: list, notes: [],
+  }
+}
+
+export function alternatives(state: State, id: number): TradeAlternatives | { error: string } | null {
+  const trade = state.trades.find((t) => t.id === id)
+  if (!trade) return null
+  if (trade.type !== 'BUY') return { error: 'COMPARAR_SOLO_COMPRAS' }
+  const catalog = state.instruments.filter((i) => i.inCatalog).map((i) => i.isin).sort().filter((isin) => isin !== trade.isin)
+  const list: TradeComparison[] = []
+  for (const isin of catalog) {
+    const result = compare(state, id, isin)
+    if (result && !('error' in result)) list.push(result)
+  }
+  const preferred = state.settings.defaultAlternative
+  return {
+    trade, capitalEur: round(trade.amountEur ?? trade.quantity * trade.price),
+    defaultAlternative: list.find((c) => c.alternativeIsin === preferred)?.alternativeIsin ?? list[0]?.alternativeIsin ?? null,
+    alternatives: list, skipped: [],
   }
 }
 

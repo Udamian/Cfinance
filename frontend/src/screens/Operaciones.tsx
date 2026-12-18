@@ -1,7 +1,8 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useDeleteTrade, useInstruments, useSaveInstrument, useSaveTrade, useTrades } from '../api/hooks.ts'
 import { ApiError } from '../api/source.ts'
 import type { Instrument, Trade, TradeCreated, TradeRequest, ValidationIssue } from '../api/types.ts'
+import { Field } from '../components/Field.tsx'
 import { Empty, ErrorNote, Loading } from '../components/states.tsx'
 import { date, eur, parseDecimal, quantity } from '../lib/format.ts'
 import { codeOf, indexByIsin } from '../lib/instruments.ts'
@@ -178,17 +179,6 @@ function TradeForm({ portfolioId, instruments, editing, onDone }: {
         {editing && <button type="button" className="text-button" onClick={onDone}>Cancelar</button>}
       </div>
     </form>
-  )
-}
-
-function Field({ label, problems, hint, children }: { label: string; problems?: string[]; hint?: ReactNode; children: ReactNode }) {
-  return (
-    <label className="field">
-      <span>{label}</span>
-      {children}
-      {hint && <span className="hint">{hint}</span>}
-      {problems?.map((p) => <span key={p} className="problem" role="alert">{p}</span>)}
-    </label>
   )
 }
 

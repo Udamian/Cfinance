@@ -248,6 +248,58 @@ class CompareApiTest {
         assertRejected(409, "SIN_ALTERNATIVA", compare(trade, null));
     }
 
+    private HttpResponse<String> alternatives(long trade) throws Exception {
+        return send("GET", "/trades/" + trade + "/alternatives", null);
+    }
+
+    @Test
+    void theComparisonWithAllTheCatalogListsEveryAlternativeWithDataAndSetsAsideTheRest() throws Exception {
+        seed();
+        catalogOnly(OWN, ALT, SHORT, LATE);
+        long trade = buy(newPortfolio());
+
+        HttpResponse<String> response = alternatives(trade);
+
+        assertEquals(200, response.statusCode(), response.body());
+        String body = response.body();
+        assertTrue(body.contains("\"defaultAlternative\":\"" + ALT + "\""), body);
+        // Una comparación por alternativa con datos, ordenadas por ISIN: CMP2 y CMP3. CMP4 empieza después de la compra.
+        assertTrue(body.indexOf("\"alternativeIsin\":\"" + ALT + "\"") < body.indexOf("\"alternativeIsin\":\"" + SHORT + "\""), body);
+        assertEquals(2, numbers(body, "alternativeEntryClose").size(), body);
+        assertNumbers(body, "altReturn", "0.04", "0.02", "0.2", "0.05", "0.1");
+        assertNumbers(body, "ownReturn", "0.1", "-0.1", "0.3", "0.1", "-0.1");
+        assertTrue(body.contains("\"skipped\":[{\"isin\":\"" + LATE + "\""), body);
+        assertTrue(body.contains("No tenía precios en o antes del 2025-06-30."), body);
+        assertTrue(!body.contains("\"alternativeIsin\":\"" + OWN + "\""), "el propio activo no es alternativa: " + body);
+    }
+
+    @Test
+    void theComparisonWithAllTheCatalogIsEmptyWhenNoOtherInstrumentHasData() throws Exception {
+        seed();
+        catalogOnly(OWN, LATE);
+        long trade = buy(newPortfolio());
+
+        HttpResponse<String> response = alternatives(trade);
+
+        assertEquals(200, response.statusCode(), response.body());
+        assertTrue(response.body().contains("\"defaultAlternative\":null"), response.body());
+        assertTrue(response.body().contains("\"alternatives\":[]"), response.body());
+    }
+
+    @Test
+    void theComparisonWithAllTheCatalogRejectsSalesAndUnknownTrades() throws Exception {
+        seed();
+        catalogOnly(OWN, ALT);
+        long portfolio = newPortfolio();
+        buy(portfolio);
+        String sale = "{\"portfolioId\":" + portfolio + ",\"isin\":\"" + OWN + "\",\"date\":\"2025-07-30\","
+                + "\"type\":\"sell\",\"quantity\":5,\"price\":110}";
+        long sold = idOf(send("POST", "/trades", sale));
+
+        assertEquals(404, alternatives(999999).statusCode());
+        assertRejected(422, "COMPARAR_SOLO_COMPRAS", alternatives(sold));
+    }
+
     private static void assertRejected(int status, String code, HttpResponse<String> response) {
         assertEquals(status, response.statusCode(), response.body());
         assertTrue(response.body().contains(code), code + " en " + response.body());

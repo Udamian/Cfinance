@@ -75,12 +75,20 @@ Cada prueba crea y borra su propio esquema, así que no toca tus datos.
 
 ## Front
 
+React + Vite + TypeScript. Pantallas: Inicio, Operaciones, Análisis, Comparador, Efectivo y Ajustes (Escenarios llega con su
+backend, fase 4). Los gráficos son SVG escritos a mano, sin librería de gráficos.
+
 ```bash
 cd frontend
-npm install
-npm run dev        # servidor de desarrollo
+npm ci
+npm run dev:mock   # sin backend: una cartera ficticia en memoria (todas las pantallas, también escribir)
+npm run dev        # contra el backend local; /api se reenvía a http://127.0.0.1:8080
+npm test           # Vitest: formato, escalas, hallazgos, efectivo y pantallas
+npm run lint
 npm run build      # compilación de producción
 ```
+
+Si el backend corre en otro puerto, cámbialo en `frontend/vite.config.ts` (`server.proxy`).
 
 ## Aviso
 

@@ -357,13 +357,14 @@ Documentada con springdoc (Swagger). Los tipos de TypeScript del front se genera
 | `GET /trades/{id}` | Detalle de una operación. |
 | `GET /trades/{id}/review` | Revisión completa de una compra o de una venta, con el motivo anotado, el timing del mes y, en ventas, el valor si se hubiera mantenido. |
 | `GET /trades/{id}/compare?alt=` | La misma inversión frente a un ETF del catálogo. |
+| `GET /trades/{id}/alternatives` | La misma inversión frente a todos los ETF del catálogo con precios ese día (la usa el Comparador; en la demo equivale a `compare.json`). Incluye la alternativa por defecto y los instrumentos que no se pudieron comparar. |
 | `GET /instruments` | Lista de instrumentos. |
 | `POST /instruments` | Alta de un instrumento (ISIN, nombre, símbolo Xetra y respaldo opcional); dispara la descarga de su histórico. |
 | `PUT /instruments/{isin}` | Editar símbolos y datos. Un símbolo con precios guardados no se cambia ni se quita (409); el ISIN no cambia nunca. |
 | `GET /instruments/{isin}/history` | Serie de precios (referencia y, antes de su primera fecha, respaldo, con cada punto marcado) y marcas de las operaciones de la cartera. |
 | `GET /prices/status` | Última fecha de precio y antigüedad por instrumento. |
 | `GET /positions` | Posiciones y valoración a la fecha de valoración. |
-| `GET /portfolio/evolution` | Evolución diaria del valor de las inversiones, su coste acumulado y el efectivo. |
+| `GET /portfolio/evolution?isin=` | Evolución diaria del valor de las inversiones, su coste acumulado y el efectivo. Con `isin`, solo ese instrumento y sin efectivo (para las miniaturas de Inicio); se rechaza con 422 si la cartera no tiene operaciones de él. |
 | `GET /scenarios?isin=&horizon=` | Distribución histórica y riesgo. |
 | `/cash` | Crear, consultar, modificar y borrar tramos de efectivo. |
 | `GET /backup`, `POST /backup/restore` | Exportar e importar en JSON las operaciones, el efectivo y los ajustes de una cartera propia (copia de seguridad, no importación del bróker). Restaurar crea siempre una cartera nueva, exige que los instrumentos estén dados de alta (no sus precios) y no deja nada a medias si falla. |

@@ -235,6 +235,15 @@ export interface TradeComparison {
   notes: ReviewNote[]
 }
 
+export interface TradeAlternatives {
+  trade: Trade
+  capitalEur: number
+  /** ISIN de la alternativa de los ajustes (o la siguiente del catálogo); null si ninguna tiene datos. */
+  defaultAlternative: string | null
+  alternatives: TradeComparison[]
+  skipped: { isin: string; name: string; reason: string }[]
+}
+
 // --- valoración ---------------------------------------------------------------------------------
 
 export interface Position {

@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin } from 'vite'
 import type { CashRequest, InstrumentRequest, SettingsRequest, Trade, TradeRequest, ValidationIssue } from '../src/api/types.ts'
-import { compare, evolution, history, initialState, positions, priceStatus, review, TODAY, type State } from './engine.ts'
+import { alternatives, compare, evolution, history, initialState, positions, priceStatus, review, TODAY, type State } from './engine.ts'
 
 /**
  * Atiende `/api/*` con datos de pruebas (ver engine.ts). Imita los códigos y el formato de errores del backend
@@ -116,6 +116,12 @@ export function mockApi(): Plugin {
     if ((m = path.match(/^\/trades\/(\d+)\/review$/))) {
       const result = review(state, Number(m[1]))
       return result ? send(res, 200, result) : send(res, 404)
+    }
+    if ((m = path.match(/^\/trades\/(\d+)\/alternatives$/))) {
+      const result = alternatives(state, Number(m[1]))
+      if (result === null) return send(res, 404)
+      if ('error' in result) return rejected(res, 422, { code: result.error, field: null, message: result.error })
+      return send(res, 200, result)
     }
     if ((m = path.match(/^\/trades\/(\d+)\/compare$/))) {
       const result = compare(state, Number(m[1]), q.get('alt'))

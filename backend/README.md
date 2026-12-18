@@ -31,6 +31,7 @@ El alta **no descarga precios**: después se lanza el recolector (`cfinance-coll
 | `GET /trades?portfolioId=`, `GET /trades/{id}` | Lista (la más reciente primero) o consulta. |
 | `PUT /trades/{id}`, `DELETE /trades/{id}` | Corrige o borra una operación. Se revalida todo el instrumento (no se puede dejar sin compra una venta) y se recalculan los lotes. No se puede mover a otra cartera. |
 | `GET /trades/{id}/compare?alt=` | La misma compra frente a un ETF del catálogo (sección 11.4): con el mismo dinero, qué habrían valido el activo y la alternativa a 1, 3 y 12 meses. La diferencia es alternativa menos activo (euros y fracción). Sin `alt`, la alternativa por defecto de los ajustes o, si es el propio activo, la siguiente del catálogo. Solo compras. |
+| `GET /trades/{id}/alternatives` | La misma compra frente a **todos** los ETF del catálogo con precios ese día, en una sola respuesta: `capitalEur`, `defaultAlternative` (la de los ajustes o la siguiente; `null` si ninguna tiene datos), `alternatives` (una comparación como la de `compare`, ordenadas por ISIN) y `skipped` (los que no tenían precios ese día, con el motivo). Solo compras. |
 | `GET /trades/{id}/review` | Revisión de una compra (contexto de entrada, resultados a 1, 3 y 12 meses, peor caída —`null` hasta que pasan los 12 meses—, timing del mes y notas) o de una venta (contexto de salida, variación del precio tras vender, plusvalía FIFO y valor si se hubiera mantenido). |
 
 Las reglas están en `TradeValidator` (sección 12 del documento). Los **errores** (entre ellos, que el instrumento aún no tenga precios descargados) dan `422` y no guardan nada; los **avisos** (precio distinto del cierre, día sin cotización, operación duplicada, dato antiguo) se guardan y vienen en `warnings`:
@@ -50,7 +51,7 @@ Los **lotes** (`lote`) se recalculan desde cero para el instrumento tras cada al
 | Ruta | Qué hace |
 |---|---|
 | `GET /positions?portfolioId=` | Posiciones abiertas a la fecha de valoración: unidades × cierre, coste, ganancia y rentabilidad (en euros y como fracción), con totales. |
-| `GET /portfolio/evolution?portfolioId=` | Un punto por día natural desde la primera operación hasta la fecha de valoración: valor de las inversiones, coste de los lotes abiertos, ganancia, efectivo y patrimonio. |
+| `GET /portfolio/evolution?portfolioId=&isin=` | Un punto por día natural desde la primera operación hasta la fecha de valoración: valor de las inversiones, coste de los lotes abiertos, ganancia, efectivo y patrimonio. Con `isin` (opcional) solo cuenta ese instrumento y el efectivo es cero; si la cartera no tiene operaciones de él, 422 `ISIN_SIN_OPERACIONES`. |
 | `POST /cash`, `GET /cash?portfolioId=`, `GET/PUT/DELETE /cash/{id}` | Tramos de efectivo (`name`, `since`, `balance`, `tae` opcional como fracción). Un cambio de saldo o de TAE es un tramo nuevo con el mismo nombre. |
 
 La **fecha de valoración** es la menor de las últimas fechas de precio de los instrumentos con posición abierta (no «hoy»). `limitsValuationDate` marca el instrumento que la hace bajar, `previousCloseUsed` los que no cotizaron ese día y `stale` avisa si han pasado más días naturales que el umbral de la cartera. Una operación posterior a la fecha de valoración todavía no cuenta y se anota en `tradesAfterValuationDate`; los instrumentos abiertos sin precios salen en `withoutPrices`.

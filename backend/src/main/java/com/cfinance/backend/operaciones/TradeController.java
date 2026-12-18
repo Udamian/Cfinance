@@ -71,4 +71,9 @@ class TradeController {
             @PathVariable("id") Long id, @RequestParam(name = "alt", required = false) String alt) {
         return comparisons.compare(id, alt).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
+
+    @GetMapping("/{id}/alternatives")
+    ResponseEntity<TradeAlternatives> alternatives(@PathVariable("id") Long id) {
+        return comparisons.compareAll(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
 }

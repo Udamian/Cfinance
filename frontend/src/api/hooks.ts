@@ -60,6 +60,15 @@ export function usePriceHistory(isin: string | null, portfolioId: number, from?:
   })
 }
 
+export function useAlternatives(tradeId: number | null) {
+  const source = useDataSource()
+  return useQuery({
+    queryKey: ['alternatives', tradeId],
+    queryFn: () => source.alternatives(tradeId as number),
+    enabled: tradeId !== null,
+  })
+}
+
 export function useComparison(tradeId: number | null, alternativeIsin?: string) {
   const source = useDataSource()
   return useQuery({
