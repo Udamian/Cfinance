@@ -75,6 +75,9 @@
   .home-columns { grid-template-columns: 1fr; }
   .tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .wealth-figure { font-size: 56px; }
+  /* Con menos ancho el menú pasa a dos filas y la placa del patrimonio ya no puede solaparse con la cabecera. */
+  .hero { margin-top: 24px; }
+  .shell-tall .marble { height: 210px; }
   .cut-tables { grid-template-columns: 1fr; }
 }
 
