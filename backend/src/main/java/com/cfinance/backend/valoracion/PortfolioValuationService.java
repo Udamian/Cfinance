@@ -58,14 +58,35 @@ public class PortfolioValuationService {
         return PositionsView.of(portfolio, valuation, LocalDate.now(clock));
     }
 
+    /** Evolución de toda la cartera: inversiones, coste, efectivo y patrimonio. */
     @Transactional(readOnly = true)
     public EvolutionView evolution(Long portfolioId) {
+        return evolution(portfolioId, null);
+    }
+
+    /**
+     * Evolución de la cartera o, con {@code isin}, solo de ese instrumento (sin efectivo, así que su patrimonio es
+     * su valor). La serie acaba en la misma fecha que la de la cartera para que todas las líneas se puedan
+     * dibujar juntas.
+     */
+    @Transactional(readOnly = true)
+    public EvolutionView evolution(Long portfolioId, String isin) {
         requirePortfolio(portfolioId);
-        List<Holding> holdings = holdings(portfolioId);
-        LocalDate end = PositionsCalculator.compute(holdings).valuationDate();
+        List<Holding> all = holdings(portfolioId);
+        List<Holding> holdings = all;
+        if (isin != null && !isin.isBlank()) {
+            String wanted = isin.strip().toUpperCase(java.util.Locale.ROOT);
+            holdings = all.stream().filter(h -> h.isin().equals(wanted)).toList();
+            if (holdings.isEmpty()) {
+                throw RequestRejectedException.unprocessable(List.of(new ValidationIssue(
+                        "ISIN_SIN_OPERACIONES", "isin", "La cartera no tiene operaciones de " + wanted + ".")));
+            }
+        }
+        boolean single = holdings != all;
+        LocalDate end = PositionsCalculator.compute(all).valuationDate();
         if (end == null) {
             // Sin posiciones abiertas (todo vendido): la serie llega hasta la última operación.
-            end = holdings.stream().flatMap(h -> h.movements().stream()).map(Movement::date)
+            end = all.stream().flatMap(h -> h.movements().stream()).map(Movement::date)
                     .max(Comparator.naturalOrder()).orElse(null);
         }
         if (end == null) {
@@ -73,7 +94,9 @@ public class PortfolioValuationService {
         }
         List<CashSegment> segments = cash.findByPortfolioIdOrderByNameAscSinceAsc(portfolioId).stream()
                 .map(CashEntity::toSegment).toList();
-        Function<LocalDate, BigDecimal> cashOn = day -> CashCalculator.balanceOn(segments, day);
+        Function<LocalDate, BigDecimal> cashOn = single
+                ? day -> BigDecimal.ZERO.setScale(6)
+                : day -> CashCalculator.balanceOn(segments, day);
         return new EvolutionView(portfolioId, end, EvolutionCalculator.compute(holdings, cashOn, end));
     }
 

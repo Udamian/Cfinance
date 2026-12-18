@@ -19,7 +19,9 @@ class ValuationController {
     }
 
     @GetMapping("/portfolio/evolution")
-    EvolutionView evolution(@RequestParam("portfolioId") Long portfolioId) {
-        return service.evolution(portfolioId);
+    EvolutionView evolution(
+            @RequestParam("portfolioId") Long portfolioId,
+            @RequestParam(name = "isin", required = false) String isin) {
+        return service.evolution(portfolioId, isin);
     }
 }

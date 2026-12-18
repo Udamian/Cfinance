@@ -1,20 +1,19 @@
-// Marcador de posición de la fase 0. La pantalla de Inicio real se construye en la fase 3
-// siguiendo docs/design/design.md.
+import { Route, Routes, useLocation } from 'react-router-dom'
+import { Shell } from './components/Shell.tsx'
+import Analisis from './screens/Analisis.tsx'
+import Inicio from './screens/Inicio.tsx'
+import Operaciones from './screens/Operaciones.tsx'
+
 export default function App() {
+  const { pathname } = useLocation()
   return (
-    <div className="shell">
-      <main>
-        <h1>CFinance</h1>
-        <p className="lead">
-          Revisa cada compra con lo que se sabía ese día y lo que ocurrió después.
-        </p>
-        <p>Proyecto en construcción: fase 0, preparación.</p>
-      </main>
-      <footer className="legal">
-        CFinance es un proyecto de portfolio con fines educativos y demostrativos. No constituye
-        asesoramiento financiero ni una recomendación de compra o venta. Describe lo ocurrido con
-        datos pasados; la rentabilidad pasada no garantiza resultados futuros.
-      </footer>
-    </div>
+    <Shell tall={pathname === '/'}>
+      <Routes>
+        <Route path="/" element={<Inicio />} />
+        <Route path="/operaciones" element={<Operaciones />} />
+        <Route path="/analisis" element={<Analisis />} />
+        <Route path="*" element={<main className="page"><p className="state muted">Pantalla en construcción.</p></main>} />
+      </Routes>
+    </Shell>
   )
 }

@@ -229,4 +229,39 @@ class ValuationApiTest {
         assertNumbers(body, "investments", "1000", "1000", "1000", "1000", "0");
         assertNumbers(body, "cost", "1000", "1000", "1000", "1000", "0");
     }
+
+    @Test
+    void theEvolutionOfOneInstrumentLeavesOutTheRestAndTheCash() throws Exception {
+        newInstrument("IE00VALU0160", "VAL6.DE");
+        newInstrument("IE00VALU0178", "VAL7.DE");
+        prices("VAL6.DE", "2025-01-02=100", "2025-01-03=110");
+        prices("VAL7.DE", "2025-01-02=50", "2025-01-03=40");
+        long portfolio = newPortfolio();
+        trade(portfolio, "IE00VALU0160", "2025-01-02", "buy", "10", "100", "");
+        trade(portfolio, "IE00VALU0178", "2025-01-02", "buy", "20", "50", "");
+        cash(portfolio, "Cuenta", "2025-01-02", "200", "null");
+
+        HttpResponse<String> response = send("GET", "/portfolio/evolution?portfolioId=" + portfolio + "&isin=IE00VALU0160", null);
+
+        assertEquals(200, response.statusCode(), response.body());
+        String body = response.body();
+        assertTrue(body.contains("\"valuationDate\":\"2025-01-03\""), body);
+        assertNumbers(body, "investments", "1000", "1100");
+        assertNumbers(body, "cost", "1000", "1000");
+        assertNumbers(body, "gain", "0", "100");
+        assertNumbers(body, "cash", "0", "0");
+        assertNumbers(body, "patrimony", "1000", "1100");
+        // Sin el filtro, la cartera entera suma las dos posiciones: 1000 + 1000 y 1100 + 800.
+        assertNumbers(send("GET", "/portfolio/evolution?portfolioId=" + portfolio, null).body(), "investments", "2000", "1900");
+    }
+
+    @Test
+    void anInstrumentWithoutTradesInThePortfolioIsRejectedForTheEvolution() throws Exception {
+        long portfolio = newPortfolio();
+
+        HttpResponse<String> response = send("GET", "/portfolio/evolution?portfolioId=" + portfolio + "&isin=IE00VALU0160", null);
+
+        assertEquals(422, response.statusCode(), response.body());
+        assertTrue(response.body().contains("ISIN_SIN_OPERACIONES"), response.body());
+    }
 }
