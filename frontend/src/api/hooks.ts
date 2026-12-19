@@ -60,6 +60,20 @@ export function usePriceHistory(isin: string | null, portfolioId: number, from?:
   })
 }
 
+export function useScenario(isin: string | null, horizonMonths: number) {
+  const source = useDataSource()
+  return useQuery({
+    queryKey: ['scenario', isin, horizonMonths],
+    queryFn: () => source.scenarios(isin as string, horizonMonths),
+    enabled: isin !== null,
+  })
+}
+
+export function useInProgress(portfolioId: number) {
+  const source = useDataSource()
+  return useQuery({ queryKey: ['in-progress', portfolioId], queryFn: () => source.inProgress(portfolioId) })
+}
+
 export function useAlternatives(tradeId: number | null) {
   const source = useDataSource()
   return useQuery({

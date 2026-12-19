@@ -5,7 +5,7 @@
  */
 import type {
   CashSegment, Evolution, EvolutionPoint, Instrument, Portfolio, PriceHistory, PriceStatus, Positions, Position,
-  PurchaseReview, SaleReview, Settings, Trade, TradeAlternatives, TradeComparison, HorizonComparison, HorizonResult, Review,
+  PurchaseReview, SaleReview, Settings, Trade, InProgress, Scenario, ScenarioStats, TradeAlternatives, TradeComparison, HorizonComparison, HorizonResult, Review,
 } from '../src/api/types.ts'
 
 export const TODAY = '2026-12-07'
@@ -408,6 +408,107 @@ export function alternatives(state: State, id: number): TradeAlternatives | { er
     defaultAlternative: list.find((c) => c.alternativeIsin === preferred)?.alternativeIsin ?? list[0]?.alternativeIsin ?? null,
     alternatives: list, skipped: [],
   }
+}
+
+// --- escenarios -----------------------------------------------------------------------------------
+
+const MIN_WINDOWS = 250
+
+function windowResults(isin: string, months: number): number[] {
+  const s = SERIES.get(isin)!
+  const last = s.dates[s.dates.length - 1]
+  const results: number[] = []
+  for (let i = 0; i < s.dates.length; i++) {
+    const target = addMonths(s.dates[i], months)
+    if (target > last) break
+    results.push(closeOnOrBefore(isin, target)!.close / s.closes[i] - 1)
+  }
+  return results
+}
+
+function quantile(sorted: number[], q: number): number {
+  const position = q * (sorted.length - 1)
+  const low = Math.floor(position)
+  const high = Math.ceil(position)
+  return sorted[low] + (sorted[high] - sorted[low]) * (position - low)
+}
+
+function bins(sorted: number[]) {
+  const min = sorted[0]
+  const max = sorted[sorted.length - 1]
+  const width = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1].find((w) => (max - min) / w <= 20) ?? 1
+  const first = Math.floor(min / width + 1e-9)
+  const last = Math.floor(max / width + 1e-9)
+  const counts = new Array<number>(last - first + 1).fill(0)
+  for (const r of sorted) counts[Math.min(Math.max(Math.floor(r / width + 1e-9) - first, 0), counts.length - 1)]++
+  return counts.map((count, i) => ({ from: round((first + i) * width, 8), to: round((first + i + 1) * width, 8), count }))
+}
+
+function scenarioStats(isin: string, months: number): ScenarioStats {
+  const s = SERIES.get(isin)!
+  const results = windowResults(isin, months)
+  const years = (toDate(s.dates[s.dates.length - 1]).getTime() - toDate(s.dates[0]).getTime()) / 86400000 / 365.25
+  const enough = results.length >= MIN_WINDOWS
+  const sorted = [...results].sort((a, b) => a - b)
+  let peak = s.closes[0]
+  let worst = 0
+  const daily: number[] = []
+  for (let i = 1; i < s.closes.length; i++) {
+    daily.push(s.closes[i] / s.closes[i - 1] - 1)
+    peak = Math.max(peak, s.closes[i])
+    worst = Math.min(worst, s.closes[i] / peak - 1)
+  }
+  const mean = daily.reduce((a, b) => a + b, 0) / daily.length
+  const variance = daily.reduce((a, b) => a + (b - mean) ** 2, 0) / (daily.length - 1)
+  return {
+    horizonMonths: months, windows: results.length, yearsOfHistory: round(years, 1),
+    independentWindows: Math.floor(years * 12 / months), shortHistory: years < 5, enough,
+    distribution: enough ? {
+      min: round(sorted[0], 8), p10: round(quantile(sorted, 0.1), 8), median: round(quantile(sorted, 0.5), 8),
+      p90: round(quantile(sorted, 0.9), 8), max: round(sorted[sorted.length - 1], 8),
+      negativeShare: round(sorted.filter((r) => r < 0).length / sorted.length, 8), bins: bins(sorted),
+    } : null,
+    risk: { annualVolatility: round(Math.sqrt(variance * 252), 8), worstDrawdown: round(worst, 8) },
+  }
+}
+
+export function scenarios(state: State, isin: string, months: number): Scenario | null {
+  const instrument = state.instruments.find((i) => i.isin === isin)
+  if (!instrument || !SERIES.has(isin)) return null
+  const s = SERIES.get(isin)!
+  return { isin, name: instrument.name, lastPriceDate: s.dates[s.dates.length - 1], scenarios: scenarioStats(isin, months) }
+}
+
+export function inProgress(state: State, portfolioId: number): InProgress[] {
+  const own = state.trades.filter((t) => t.portfolioId === portfolioId)
+  const rows: InProgress[] = []
+  for (const isin of new Set(own.map((t) => t.isin))) {
+    const name = state.instruments.find((i) => i.isin === isin)?.name ?? isin
+    const last = closeOnOrBefore(isin, VALUATION)!
+    for (const lot of lotsAt(own, isin, VALUATION).lots) {
+      const entry = closeOnOrBefore(isin, lot.date)!
+      const result = round(last.close / entry.close - 1, 8)
+      const elapsed = monthsBetween(lot.date, last.date)
+      if (elapsed < 1) {
+        rows.push({ purchaseId: lot.tradeId, isin, name, date: lot.date, elapsedMonths: 0, returnFraction: result, percentile: null, windows: 0, shortHistory: true, available: false })
+        continue
+      }
+      const windows = windowResults(isin, elapsed)
+      const stats = scenarioStats(isin, elapsed)
+      const percentile = stats.enough ? Math.floor(windows.filter((r) => r <= result).length * 100 / windows.length) : null
+      rows.push({ purchaseId: lot.tradeId, isin, name, date: lot.date, elapsedMonths: elapsed, returnFraction: result, percentile, windows: windows.length, shortHistory: stats.shortHistory, available: stats.enough })
+    }
+  }
+  return rows.sort((a, b) => a.date.localeCompare(b.date) || a.purchaseId - b.purchaseId)
+}
+
+/** Meses completos entre dos fechas (como `ChronoUnit.MONTHS.between`). */
+function monthsBetween(from: string, to: string): number {
+  const a = toDate(from)
+  const b = toDate(to)
+  let months = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth()
+  if (b.getUTCDate() < a.getUTCDate()) months--
+  return months
 }
 
 // --- precios --------------------------------------------------------------------------------------

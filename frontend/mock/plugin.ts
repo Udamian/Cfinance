@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { Plugin } from 'vite'
 import type { CashRequest, InstrumentRequest, SettingsRequest, Trade, TradeRequest, ValidationIssue } from '../src/api/types.ts'
-import { alternatives, compare, evolution, history, initialState, positions, priceStatus, review, TODAY, type State } from './engine.ts'
+import { alternatives, inProgress, scenarios, compare, evolution, history, initialState, positions, priceStatus, review, TODAY, type State } from './engine.ts'
 
 /**
  * Atiende `/api/*` con datos de pruebas (ver engine.ts). Imita los códigos y el formato de errores del backend
@@ -130,6 +130,13 @@ export function mockApi(): Plugin {
       return send(res, 200, result)
     }
 
+    if (path === '/scenarios') {
+      const months = Number(q.get('horizon'))
+      if (![1, 3, 6, 12, 24, 36, 60].includes(months)) return rejected(res, 422, { code: 'HORIZONTE_NO_VALIDO', field: 'horizon', message: 'El horizonte debe ser uno de [1, 3, 6, 12, 24, 36, 60] meses.' })
+      const result = scenarios(state, q.get('isin') ?? '', months)
+      return result === null ? send(res, 404) : send(res, 200, result)
+    }
+    if (path === '/scenarios/in-progress') return send(res, 200, inProgress(state, portfolioId))
     if (path === '/positions') return send(res, 200, positions(state, portfolioId))
     if (path === '/portfolio/evolution') return send(res, 200, evolution(state, portfolioId, q.get('isin') ?? undefined))
 

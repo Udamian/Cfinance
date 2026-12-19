@@ -139,3 +139,15 @@
 .result-table td:nth-child(2) { width: 28%; }
 .bar { display: block; height: 18px; background: var(--cost); }
 .bar.own { background: var(--series-1); }
+
+/* --- Escenarios --------------------------------------------------------------------------------------- */
+.scenario-controls { display: flex; gap: 40px; align-items: flex-end; flex-wrap: wrap; margin: 24px 0 8px; }
+.scenario-controls .field select { min-width: 380px; }
+.scenario-columns { margin-top: 20px; }
+.mark-label { font-weight: 600; fill: var(--ink); font-size: 13px; }
+.direction { font-family: var(--serif, 'Newsreader', serif); font-style: italic; font-size: 15px; fill: var(--muted); }
+.in-progress { margin-top: 48px; }
+.rank { position: relative; display: block; width: 200px; height: 8px; background: var(--grid); }
+.rank-mark { position: absolute; top: -5px; width: 4px; height: 18px; margin-left: -2px; background: var(--series-1); }
+.tag { margin-left: 10px; padding: 1px 6px; border: 1px solid var(--ink); font-size: var(--fs-micro); font-weight: 400; white-space: nowrap; }
+@media (max-width: 1000px) { .scenario-controls .field select { min-width: 0; width: 100%; } }

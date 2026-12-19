@@ -15,6 +15,8 @@ import type {
   Settings,
   SettingsRequest,
   Trade,
+  InProgress,
+  Scenario,
   TradeAlternatives,
   TradeComparison,
   TradeCreated,
@@ -47,6 +49,10 @@ export interface DataSource {
   compare(tradeId: number, alternativeIsin?: string): Promise<TradeComparison>
   /** La compra frente a todo el catálogo: es lo que usa el Comparador (y el fichero `compare.json` de la demo). */
   alternatives(tradeId: number): Promise<TradeAlternatives>
+  /** Lo que dio un activo en todos los días posibles de compra, solo hacia atrás. */
+  scenarios(isin: string, horizonMonths: number): Promise<Scenario>
+  /** Las compras abiertas de la cartera situadas en la historia del mismo activo al mismo plazo. */
+  inProgress(portfolioId: number): Promise<InProgress[]>
 
   positions(portfolioId: number): Promise<Positions>
   /** Con `isin`, solo ese instrumento (sin efectivo); sin él, toda la cartera. */

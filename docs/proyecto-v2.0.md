@@ -365,7 +365,8 @@ Documentada con springdoc (Swagger). Los tipos de TypeScript del front se genera
 | `GET /prices/status` | Última fecha de precio y antigüedad por instrumento. |
 | `GET /positions` | Posiciones y valoración a la fecha de valoración. |
 | `GET /portfolio/evolution?isin=` | Evolución diaria del valor de las inversiones, su coste acumulado y el efectivo. Con `isin`, solo ese instrumento y sin efectivo (para las miniaturas de Inicio); se rechaza con 422 si la cartera no tiene operaciones de él. |
-| `GET /scenarios?isin=&horizon=` | Distribución histórica y riesgo. |
+| `GET /scenarios?isin=&horizon=` | Distribución histórica y riesgo de un activo. `horizon` en meses: 1, 3, 6, 12, 24, 36 o 60 (otro, 422 `HORIZONTE_NO_VALIDO`). Con menos de 250 ventanas no hay distribución (`enough: false`). |
+| `GET /scenarios/in-progress?portfolioId=` | Cada compra con parte sin vender (lotes FIFO abiertos), con su retorno desde la entrada y su percentil en la historia del mismo activo al mismo plazo transcurrido en meses completos. |
 | `/cash` | Crear, consultar, modificar y borrar tramos de efectivo. |
 | `GET /backup`, `POST /backup/restore` | Exportar e importar en JSON las operaciones, el efectivo y los ajustes de una cartera propia (copia de seguridad, no importación del bróker). Restaurar crea siempre una cartera nueva, exige que los instrumentos estén dados de alta (no sus precios) y no deja nada a medias si falla. |
 | `GET /settings`, `PUT /settings` | Ajustes de la cartera (alternativa por defecto y umbrales). |

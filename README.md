@@ -75,8 +75,7 @@ Cada prueba crea y borra su propio esquema, así que no toca tus datos.
 
 ## Front
 
-React + Vite + TypeScript. Pantallas: Inicio, Operaciones, Análisis, Comparador, Efectivo y Ajustes (Escenarios llega con su
-backend, fase 4). Los gráficos son SVG escritos a mano, sin librería de gráficos.
+React + Vite + TypeScript. Pantallas: Inicio, Operaciones, Análisis, Comparador, Escenarios, Efectivo y Ajustes. Los gráficos son SVG escritos a mano, sin librería de gráficos.
 
 ```bash
 cd frontend

@@ -62,6 +62,8 @@ export function httpSource(base: string = DEFAULT_BASE): DataSource {
     updateTrade: (id, body) => request('PUT', `/trades/${id}`, body),
     deleteTrade: (id) => request('DELETE', `/trades/${id}`),
     review: (tradeId) => get(`/trades/${tradeId}/review`),
+    scenarios: (isin, horizon) => get(`/scenarios?isin=${encodeURIComponent(isin)}&horizon=${horizon}`),
+    inProgress: (portfolioId) => get(`/scenarios/in-progress?portfolioId=${portfolioId}`),
     alternatives: (tradeId) => get(`/trades/${tradeId}/alternatives`),
     compare: (tradeId, alt) => get(`/trades/${tradeId}/compare${query({ alt })}`),
 

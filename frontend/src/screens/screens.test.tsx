@@ -4,10 +4,11 @@ import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { DataSourceProvider } from '../api/context.tsx'
 import type { DataSource } from '../api/source.ts'
-import type { CashSegment, HorizonComparison, Instrument, Trade, TradeAlternatives, TradeComparison } from '../api/types.ts'
+import type { CashSegment, InProgress, Scenario, HorizonComparison, Instrument, Trade, TradeAlternatives, TradeComparison } from '../api/types.ts'
 import { PortfolioProvider } from '../state/portfolio.tsx'
 import Comparador from './Comparador.tsx'
 import Efectivo from './Efectivo.tsx'
+import Escenarios from './Escenarios.tsx'
 
 function instrument(isin: string, symbol: string, name: string): Instrument {
   return { isin, name, launchDate: null, inCatalog: true, listings: [{ role: 'referencia', market: 'XETRA', symbol: `${symbol}.DE` }] }
@@ -95,5 +96,36 @@ describe('Efectivo', () => {
     await screen.findByText('Vigente')
     expect(screen.queryByRole('button', { name: /Añadir tramo/ })).toBeNull()
     expect(screen.queryByRole('button', { name: /Borrar/ })).toBeNull()
+  })
+})
+
+describe('Escenarios', () => {
+  const stats = (enough: boolean): Scenario => ({
+    isin: 'AAA', name: 'Activo A', lastPriceDate: '2026-12-04',
+    scenarios: {
+      horizonMonths: 12, windows: enough ? 503 : 40, yearsOfHistory: 2.9, independentWindows: 2, shortHistory: true, enough,
+      distribution: enough ? {
+        min: 0.02, p10: 0.05, median: 0.13, p90: 0.2, max: 0.25, negativeShare: 0.14,
+        bins: [{ from: 0, to: 0.1, count: 10 }, { from: 0.1, to: 0.2, count: 30 }, { from: 0.2, to: 0.3, count: 5 }],
+      } : null,
+      risk: { annualVolatility: 0.117, worstDrawdown: -0.143 },
+    },
+  })
+  const row = (over: Partial<InProgress>): InProgress => ({
+    purchaseId: 1, isin: 'AAA', name: 'Activo A', date: '2025-01-14', elapsedMonths: 22, returnFraction: 0.18, percentile: 14,
+    windows: 300, shortHistory: true, available: true, ...over,
+  })
+
+  it('resume la distribución y sitúa las compras abiertas', async () => {
+    mount(<Escenarios />, source({ scenarios: async () => stats(true), inProgress: async () => [row({})] }))
+    expect(await screen.findByText(/el 14\s?% terminó\s+en negativo y la mediana fue \+13,0\s?%/)).toBeInTheDocument()
+    expect(await screen.findByText('p14')).toBeInTheDocument()
+    expect(screen.getByText(/Aviso fijo/)).toBeInTheDocument()
+  })
+
+  it('no muestra la distribución con pocas ventanas y lo explica', async () => {
+    mount(<Escenarios />, source({ scenarios: async () => stats(false), inProgress: async () => [row({ percentile: null, available: false, windows: 40 })] }))
+    expect(await screen.findByText(/Solo hay 40 ventanas de 12 meses y hacen falta al menos 250/)).toBeInTheDocument()
+    expect(await screen.findByText(/40 ventanas, pocas para situarla/)).toBeInTheDocument()
   })
 })

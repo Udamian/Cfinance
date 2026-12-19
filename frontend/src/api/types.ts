@@ -244,6 +244,43 @@ export interface TradeAlternatives {
   skipped: { isin: string; name: string; reason: string }[]
 }
 
+// --- escenarios ---
+
+export interface ScenarioBin { from: number; to: number; count: number }
+
+export interface ScenarioDistribution {
+  min: number; p10: number; median: number; p90: number; max: number
+  negativeShare: number
+  bins: ScenarioBin[]
+}
+
+export interface ScenarioStats {
+  horizonMonths: number
+  windows: number
+  yearsOfHistory: number
+  independentWindows: number
+  shortHistory: boolean
+  /** Hay ventanas suficientes para mostrar la distribución. */
+  enough: boolean
+  distribution: ScenarioDistribution | null
+  risk: { annualVolatility: number; worstDrawdown: number } | null
+}
+
+export interface Scenario { isin: string; name: string; lastPriceDate: string; scenarios: ScenarioStats }
+
+export interface InProgress {
+  purchaseId: number
+  isin: string
+  name: string
+  date: string
+  elapsedMonths: number
+  returnFraction: number | null
+  percentile: number | null
+  windows: number
+  shortHistory: boolean
+  available: boolean
+}
+
 // --- valoración ---------------------------------------------------------------------------------
 
 export interface Position {
