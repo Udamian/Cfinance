@@ -7,7 +7,9 @@ import { date, months, pct, plain, signedPct } from '../lib/format.ts'
 import { codeOf, indexByIsin } from '../lib/instruments.ts'
 import { usePortfolio } from '../state/portfolio.tsx'
 
-const HORIZONS: [number, string][] = [[3, '3 meses'], [12, '12 meses'], [36, '3 años']]
+const HORIZONS: [number, string][] = [
+  [1, '1 mes'], [3, '3 meses'], [6, '6 meses'], [12, '12 meses'], [24, '2 años'], [36, '3 años'], [60, '5 años'],
+]
 const WARNING = 'el catálogo son ETF elegidos y el periodo puede no incluir mercados bajistas largos. Es historia, no una predicción.'
 
 export default function Escenarios() {
