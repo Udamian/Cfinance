@@ -191,13 +191,15 @@ class ScenarioApiTest {
     void aPurchaseWithTooFewWindowsGetsNoPercentile() throws Exception {
         seed();
         long portfolio = newPortfolio();
-        trade(portfolio, SHORT, "2023-01-02", "buy", "10", "136.6");
+        // Del 2022-02-01 al 2024-12-31: 34 meses completos; solo 59 entradas (hasta el 2022-02-28) tienen ventana de 34 meses.
+        trade(portfolio, SHORT, "2022-02-01", "buy", "10", "103.1");
 
         HttpResponse<String> response = send("GET", "/scenarios/in-progress?portfolioId=" + portfolio, null);
 
         assertEquals(200, response.statusCode(), response.body());
-        assertNumbers(response.body(), "elapsedMonths", "23");
-        assertNumbers(response.body(), "returnFraction", "0.53367496");
+        assertNumbers(response.body(), "elapsedMonths", "34");
+        assertNumbers(response.body(), "returnFraction", "1.03200776");
+        assertNumbers(response.body(), "windows", "59");
         assertTrue(response.body().contains("\"percentile\":null"), response.body());
         assertTrue(response.body().contains("\"available\":false"), response.body());
     }
