@@ -5,6 +5,7 @@ import { addMonths } from '../lib/dates.ts'
 import { date, eur, months, price, quantity, signedEur, signedPct } from '../lib/format.ts'
 import { codeOf, indexByIsin } from '../lib/instruments.ts'
 import { CutChart } from './charts/CutChart.tsx'
+import { DivergingBar, RangeGauge } from './Meters.tsx'
 import { Empty, ErrorNote, Loading } from './states.tsx'
 
 interface Props {
@@ -68,8 +69,8 @@ export function TradeCut({ tradeId, portfolioId, chartHeight = 230, full = false
       <div className="cut-tables">
         <Known context={data.context} sale={sale} notes={data.notes.map((n) => n.code)} />
         <Afterwards review={data} />
-        {children}
       </div>
+      {children && <div className="cut-extra">{children}</div>}
       {full && <p className="legend muted">Tramo gris: lo que se sabía. Tramo oscuro: lo que pasó. Círculos: otras operaciones de {code}. Marcas de 1, 3 y 12 meses sobre el eje.</p>}
     </div>
   )
@@ -87,12 +88,14 @@ function Row({ label, children, hint }: { label: string; children: ReactNode; hi
 function Known({ context, sale, notes }: { context: EntryContext | null; sale: boolean; notes: string[] }) {
   const span = context ? `${context.months} meses` : '12 meses'
   return (
-    <section>
+    <section className="cut-before">
       <h4 className="h4">Lo que se sabía {sale ? 'al vender' : 'ese día'}</h4>
       <dl className="facts">
         <Row label={`Frente al máximo de ${span}`}>{signedPct(context?.distanceToMax)}</Row>
         <Row label={`Frente a la media de ${span}`}>{signedPct(context?.positionVsMean)}</Row>
-        <Row label="Posición en el rango">{context ? `${Math.round(context.positionInRange * 100)} de 100` : '\u2014'}</Row>
+        <Row label="Posición en el rango">
+          {context ? <><RangeGauge position={context.positionInRange} />{Math.round(context.positionInRange * 100)} de 100</> : '\u2014'}
+        </Row>
       </dl>
       {notes.includes('CONTEXTO_OMITIDO') && <p className="note">Histórico corto: menos de 3 meses, sin contexto.</p>}
       {notes.includes('CONTEXTO_PARCIAL') && <p className="note">Histórico corto: el contexto usa menos de 12 meses.</p>}
@@ -100,19 +103,22 @@ function Known({ context, sale, notes }: { context: EntryContext | null; sale: b
   )
 }
 
-function horizonRow(h: HorizonResult) {
+function horizonRow(h: HorizonResult, scale: number) {
   return (
     <Row key={h.months} label={`A ${months(h.months)}`} hint={h.available ? undefined : `Aún no ha pasado ${months(h.months)}`}>
-      {h.available ? signedPct(h.returnFraction) : '\u2014'}
+      <DivergingBar value={h.available ? h.returnFraction : null} max={scale} />
+      <span className="fact-number">{h.available ? signedPct(h.returnFraction) : '\u2014'}</span>
     </Row>
   )
 }
 
 function Afterwards({ review }: { review: PurchaseReview | SaleReview }) {
-  const horizons = review.horizons.map(horizonRow)
+  // Todas las barras comparten escala para que se comparen de un vistazo.
+  const scale = Math.max(0.1, ...review.horizons.map((h) => (h.available ? Math.abs(h.returnFraction ?? 0) : 0)))
+  const horizons = review.horizons.map((h) => horizonRow(h, scale))
   if (isSaleReview(review)) {
     return (
-      <section>
+      <section className="cut-after">
         <h4 className="h4">Lo que pasó después</h4>
         <dl className="facts">
           {horizons}
@@ -124,7 +130,7 @@ function Afterwards({ review }: { review: PurchaseReview | SaleReview }) {
     )
   }
   return (
-    <section>
+    <section className="cut-after">
       <h4 className="h4">Lo que pasó después</h4>
       <dl className="facts">
         {horizons}

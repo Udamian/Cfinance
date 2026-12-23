@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useInProgress, useInstruments, useScenario } from '../api/hooks.ts'
 import type { InProgress, Instrument, Scenario } from '../api/types.ts'
 import { HistogramChart } from '../components/charts/HistogramChart.tsx'
+import { Finding, PageHeader } from '../components/Page.tsx'
 import { Empty, ErrorNote, Loading } from '../components/states.tsx'
 import { date, months, pct, plain, signedPct } from '../lib/format.ts'
 import { codeOf, indexByIsin } from '../lib/instruments.ts'
@@ -26,8 +27,7 @@ export default function Escenarios() {
 
   return (
     <main className="page">
-      <h1 className="serif title">Explorar escenarios</h1>
-      <p className="lead">Qué resultados dio este activo, en todos los días posibles de compra. Solo hacia atrás.</p>
+      <PageHeader title="Explorar escenarios" lead="Qué resultados dio este activo, en todos los días posibles de compra. Solo hacia atrás." />
       {isin === null ? <Empty>Aún no hay instrumentos en el catálogo.</Empty> : (
         <>
           <div className="scenario-controls">
@@ -66,10 +66,10 @@ function Selected({ isin, horizon, instrument }: { isin: string; horizon: number
   return (
     <>
       {stats.distribution && (
-        <p className="finding finding-top">
-          <strong>Lo más llamativo:</strong> en ventanas de {label} de {code}, el {pct(stats.distribution.negativeShare, 0)} terminó
+        <Finding>
+          en ventanas de {label} de {code}, el {pct(stats.distribution.negativeShare, 0)} terminó
           en negativo y la mediana fue {signedPct(stats.distribution.median)}.
-        </p>
+        </Finding>
       )}
       <div className="two-columns scenario-columns">
         <section>
@@ -143,6 +143,8 @@ function Quality({ data }: { data: Scenario }) {
 function InProgressTable({ byIsin }: { byIsin: Map<string, Instrument> }) {
   const { portfolio } = usePortfolio()
   const rows = useInProgress(portfolio.id)
+  // Si todas las filas tienen histórico corto, se dice una vez bajo la tabla en lugar de repetirlo en cada fila.
+  const allShort = (rows.data?.length ?? 0) > 0 && rows.data!.every((r) => r.shortHistory)
   return (
     <section className="in-progress">
       <h2 className="h2">En marcha</h2>
@@ -150,31 +152,34 @@ function InProgressTable({ byIsin }: { byIsin: Map<string, Instrument> }) {
       {rows.isPending ? <Loading /> : rows.isError ? <ErrorNote error={rows.error} /> : rows.data.length === 0 ? (
         <Empty>No tienes compras abiertas.</Empty>
       ) : (
-        <table className="table">
-          <thead>
-            <tr>
-              <th>Compra</th><th>Activo</th><th>Plazo transcurrido</th><th className="num">Retorno desde la entrada</th>
-              <th>Posición en la distribución</th><th className="num">Percentil</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.data.map((r) => <Row key={r.purchaseId} row={r} instrument={byIsin.get(r.isin)} />)}
-          </tbody>
-        </table>
+        <div className="table-scroll">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Compra</th><th>Activo</th><th>Plazo transcurrido</th><th className="num">Retorno desde la entrada</th>
+                <th className="hide-narrow">Posición en la distribución</th><th className="num">Percentil</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.data.map((r) => <Row key={r.purchaseId} row={r} instrument={byIsin.get(r.isin)} showTag={!allShort} />)}
+            </tbody>
+          </table>
+        </div>
       )}
       <p className="note">El percentil indica en qué punto de lo ocurrido a ese plazo queda tu resultado. No es una probabilidad ni dice qué pasará después.</p>
+      {allShort && <p className="note">Todos estos activos tienen histórico corto (menos de 5 años): la comparación descansa sobre pocos años.</p>}
     </section>
   )
 }
 
-function Row({ row, instrument }: { row: InProgress; instrument: Instrument | undefined }) {
+function Row({ row, instrument, showTag }: { row: InProgress; instrument: Instrument | undefined; showTag: boolean }) {
   return (
     <tr>
       <td>{date(row.date)}</td>
-      <td className="strong">{codeOf(instrument, row.isin)}{row.shortHistory && row.elapsedMonths > 0 && <span className="tag">histórico corto</span>}</td>
+      <td className="strong">{codeOf(instrument, row.isin)}{showTag && row.shortHistory && row.elapsedMonths > 0 && <span className="tag">histórico corto</span>}</td>
       <td>{row.elapsedMonths > 0 ? months(row.elapsedMonths) : 'menos de 1 mes'}</td>
       <td className="num strong">{signedPct(row.returnFraction)}</td>
-      <td>
+      <td className="hide-narrow">
         {row.percentile === null ? <span className="muted">{row.elapsedMonths > 0 ? `${row.windows} ventanas, pocas para situarla` : '\u2014'}</span> : (
           <span className="rank" aria-hidden="true"><span className="rank-mark" style={{ left: `${row.percentile}%` }} /></span>
         )}

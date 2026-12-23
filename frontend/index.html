@@ -3,7 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="CFinance revisa cada compra de tu cartera con lo que se sabía ese día y lo que pasó después." />
+    <link rel="icon" type="image/png" href="/logo.png" />
     <title>CFinance</title>
+    <script>
+      // Antes de pintar: aplica el tema elegido (lib/theme.ts usa la misma clave).
+      try {
+        var theme = localStorage.getItem('cfinance.theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch (e) { /* sin almacenamiento: manda el sistema */ }
+    </script>
   </head>
   <body>
     <div id="root"></div>

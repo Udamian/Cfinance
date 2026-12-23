@@ -1,32 +1,37 @@
-import type { ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { usePositions } from '../api/hooks.ts'
 import { date } from '../lib/format.ts'
 import { assetUrl } from '../lib/assets.ts'
+import { LEGAL } from '../lib/legal.ts'
+import { MENU } from '../lib/menu.ts'
 import { usePortfolio } from '../state/portfolio.tsx'
-
-const MENU = [
-  { to: '/', label: 'Inicio', end: true },
-  { to: '/operaciones', label: 'Operaciones' },
-  { to: '/analisis', label: 'Análisis' },
-  { to: '/comparador', label: 'Comparador' },
-  { to: '/escenarios', label: 'Escenarios' },
-  { to: '/efectivo', label: 'Efectivo' },
-  { to: '/ajustes', label: 'Ajustes' },
-]
-
-const LEGAL =
-  'CFinance es un proyecto de portfolio con fines educativos y demostrativos. No constituye asesoramiento ' +
-  'financiero ni una recomendación de compra o venta. Describe lo ocurrido con datos pasados; la rentabilidad ' +
-  'pasada no garantiza resultados futuros.'
+import { ThemeToggle } from './ThemeToggle.tsx'
 
 /**
  * Marco común: jaspeado con las placas de marca y menú (lo único decorativo, una vez por pantalla), contenido y
  * pie legal. `tall` es la cabecera alta de Inicio, donde flota la tarjeta del patrimonio.
  */
 export function Shell({ tall = false, children }: { tall?: boolean; children: ReactNode }) {
+  const { pathname } = useLocation()
+  const menu = useRef<HTMLElement>(null)
+
+  // En pantallas estrechas el menú se desliza: se centra la sección en la que se está.
+  useEffect(() => {
+    const nav = menu.current
+    const active = nav?.querySelector<HTMLElement>('a.active')
+    if (nav && active) nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2
+  }, [pathname])
+
+  function skipToContent(event: MouseEvent) {
+    // Con rutas en el hash no se puede usar un ancla normal: se mueve el foco a mano.
+    event.preventDefault()
+    document.getElementById('contenido')?.focus()
+  }
+
   return (
     <div className={`shell${tall ? ' shell-tall' : ''}`}>
+      <a href="#contenido" className="skip-link" onClick={skipToContent}>Saltar al contenido</a>
       <header className="marble" aria-label="Cabecera">
         <div className="marble-image" style={{ backgroundImage: `url(${assetUrl('guarda.jpg')})` }} aria-hidden="true" />
         <div className="plates">
@@ -34,16 +39,17 @@ export function Shell({ tall = false, children }: { tall?: boolean; children: Re
             <img src={assetUrl('logo.png')} width={32} height={32} alt="" />
             <span className="serif">Finance</span>
           </Link>
-          <nav className="plate menu" aria-label="Principal">
+          <nav className="plate menu" aria-label="Principal" ref={menu}>
             {MENU.map((item) => (
-              <NavLink key={item.to} to={item.to} end={item.end} className={({ isActive }) => (isActive ? 'active' : '')}>
+              <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) => (isActive ? 'active' : '')}>
                 {item.label}
               </NavLink>
             ))}
           </nav>
+          <ThemeToggle />
         </div>
       </header>
-      {children}
+      <div id="contenido" className="content" tabIndex={-1}>{children}</div>
       <Footer />
     </div>
   )
@@ -55,7 +61,7 @@ function Footer() {
   const valuation = positions.data?.valuationDate ?? null
   return (
     <footer className="legal">
-      <p className="legal-text">
+      <p className="legal-note">
         {LEGAL}
         {portfolio.demo ? ' La cartera mostrada es ficticia.' : ''}
       </p>

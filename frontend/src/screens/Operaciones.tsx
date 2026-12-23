@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { useDeleteTrade, useInstruments, useSaveInstrument, useSaveTrade, useTrades } from '../api/hooks.ts'
 import { ApiError } from '../api/source.ts'
 import type { Instrument, Trade, TradeCreated, TradeRequest, ValidationIssue } from '../api/types.ts'
 import { Field } from '../components/Field.tsx'
+import { PageHeader } from '../components/Page.tsx'
 import { Empty, ErrorNote, Loading } from '../components/states.tsx'
-import { date, eur, parseDecimal, quantity } from '../lib/format.ts'
+import { date, eur, parseDecimal, price as priceText, quantity } from '../lib/format.ts'
 import { codeOf, indexByIsin } from '../lib/instruments.ts'
 import { usePortfolio } from '../state/portfolio.tsx'
 
@@ -44,8 +46,10 @@ export default function Operaciones() {
 
   return (
     <main className="page">
-      <h1 className="serif title">{editing ? 'Corregir una operación' : 'Registrar una operación'}</h1>
-      <p className="lead">¿Qué decidiste y por qué? Apúntalo hoy: dentro de un año podrás contrastarlo con lo que ocurrió.</p>
+      <PageHeader
+        title={editing ? 'Corregir una operación' : 'Registrar una operación'}
+        lead="¿Qué decidiste y por qué? Apúntalo hoy: dentro de un año podrás contrastarlo con lo que ocurrió."
+      />
       <div className="ops-columns">
         <TradeForm
           key={editing?.id ?? 'new'}
@@ -252,8 +256,9 @@ function InstrumentPanel({ onCreated, onCancel }: { onCreated: (isin: string) =>
   )
 }
 
-// --- lista ----------------------------------------------------------------------------------------
+// --- cuaderno de operaciones -----------------------------------------------------------------------
 
+/** Las operaciones de más reciente a más antigua, con lo que se escribió al hacerlas. */
 function TradeList({ trades, instruments, editingId, onEdit, onDeleted }: {
   trades: Trade[]; instruments: Instrument[]; editingId: number | null; onEdit: (t: Trade) => void; onDeleted: (id: number) => void
 }) {
@@ -263,43 +268,48 @@ function TradeList({ trades, instruments, editingId, onEdit, onDeleted }: {
 
   return (
     <section>
-      <h2 className="h2">Operaciones registradas</h2>
-      {trades.length === 0 ? <Empty>Aún no hay operaciones.</Empty> : (
+      <h2 className="h2">Tu cuaderno de operaciones</h2>
+      {trades.length === 0 ? <Empty>Aún no hay operaciones. La primera que guardes aparecerá aquí.</Empty> : (
         <>
-          <p className="muted">
-            {trades.length} {trades.length === 1 ? 'operación' : 'operaciones'}, del {date(trades[0].date)} al {date(trades[trades.length - 1].date)}. Elige una para corregirla o borrarla.
+          <p className="muted small">
+            {trades.length} {trades.length === 1 ? 'operación' : 'operaciones'}, del {date(trades[0].date)} al {date(trades[trades.length - 1].date)}.
           </p>
-          <table className="table ops-table">
-            <thead>
-              <tr><th>Fecha</th><th>Activo</th><th>Tipo</th><th className="num">Cantidad</th><th className="num">Importe</th><th /></tr>
-            </thead>
-            <tbody>
-              {trades.map((t) => (
-                <tr key={t.id} aria-selected={editingId === t.id}>
-                  <td>{date(t.date)}</td>
-                  <td className="strong">{codeOf(byIsin.get(t.isin), t.isin)}</td>
-                  <td>{t.type === 'BUY' ? 'Compra' : 'Venta'}</td>
-                  <td className="num">{quantity(t.quantity)}</td>
-                  <td className="num">{eur(t.amountEur ?? t.quantity * t.price)}</td>
-                  <td className="actions">
-                    {confirming === t.id ? (
-                      <>
-                        <span className="small">¿Borrar?</span>{' '}
-                        <button type="button" className="text-button danger" disabled={remove.isPending}
-                          onClick={() => remove.mutate(t.id, { onSuccess: () => { setConfirming(null); onDeleted(t.id) } })}>Sí, borrar</button>{' '}
-                        <button type="button" className="text-button" onClick={() => setConfirming(null)}>No</button>
-                      </>
-                    ) : (
-                      <>
-                        <button type="button" className="text-button" onClick={() => onEdit(t)} aria-label={`Editar la operación del ${date(t.date)}`}>Editar</button>{' '}
-                        <button type="button" className="text-button" onClick={() => setConfirming(t.id)} aria-label={`Borrar la operación del ${date(t.date)}`}>Borrar</button>
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <ul className="journal">
+            {[...trades].reverse().map((t) => {
+              const code = codeOf(byIsin.get(t.isin), t.isin)
+              return (
+                <li key={t.id} className="entry" aria-current={editingId === t.id ? 'true' : undefined}>
+                  <div className="entry-head">
+                    <span className="entry-code">{code}</span>
+                    <span className="entry-kind">{t.type === 'BUY' ? 'Compra' : 'Venta'} del {date(t.date)}</span>
+                    <span className="entry-amount">{eur(t.amountEur ?? t.quantity * t.price)}</span>
+                  </div>
+                  {t.motive
+                    ? <p className="entry-motive serif">«{t.motive}»</p>
+                    : <p className="entry-motive none">Sin motivo anotado.</p>}
+                  <div className="entry-foot">
+                    <span>{quantity(t.quantity)} participaciones a {priceText(t.price)} €</span>
+                    <span className="entry-actions">
+                      {confirming === t.id ? (
+                        <>
+                          <span>¿Borrar?</span>
+                          <button type="button" className="text-button danger" disabled={remove.isPending}
+                            onClick={() => remove.mutate(t.id, { onSuccess: () => { setConfirming(null); onDeleted(t.id) } })}>Sí, borrar</button>
+                          <button type="button" className="text-button" onClick={() => setConfirming(null)}>No</button>
+                        </>
+                      ) : (
+                        <>
+                          <Link to={`/analisis?op=${t.id}`} className="text-button" aria-label={`Ver el análisis de la operación del ${date(t.date)}`}>Ver el Corte</Link>
+                          <button type="button" className="text-button" onClick={() => onEdit(t)} aria-label={`Editar la operación del ${date(t.date)}`}>Editar</button>
+                          <button type="button" className="text-button" onClick={() => setConfirming(t.id)} aria-label={`Borrar la operación del ${date(t.date)}`}>Borrar</button>
+                        </>
+                      )}
+                    </span>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
           {remove.isError && <ErrorNote error={remove.error} />}
           <p className="muted small note-below">
             Corregir o borrar una compra recalcula los lotes y los análisis de ese ETF. Se rechaza si deja sin cobertura una venta posterior.

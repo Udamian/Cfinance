@@ -173,7 +173,7 @@ export function initialState(): State {
     ['2025-04-08', 'IE00DEMO0001', 'buy', 1500, 'Los mercados cayeron fuerte esa semana. Mi plan era aportar igual, sin esperar al suelo.'],
     ['2025-06-10', 'IE00DEMO0003', 'buy', 1200, 'Algo de empresas pequeñas para diversificar.'],
     ['2025-08-12', 'IE00DEMO0002', 'buy', 1100, 'Mercados desarrollados fuera de EE. UU.'],
-    ['2025-10-14', 'IE00DEMO0001', 'buy', 2000, null],
+    ['2025-10-14', 'IE00DEMO0001', 'buy', 2000, 'Toca la aportación del trimestre. Está cerca de máximos, pero no intento adivinar el momento.'],
     ['2025-11-12', 'IE00DEMO0004', 'sell', 0, 'Reduzco un poco para tener efectivo.'],
   ]
   for (const [date, isin, type, amount, motive] of plan) {

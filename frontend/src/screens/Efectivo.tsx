@@ -4,6 +4,7 @@ import { ApiError } from '../api/source.ts'
 import type { CashSegment } from '../api/types.ts'
 import { ValueCostChart, type ChartMark } from '../components/charts/ValueCostChart.tsx'
 import { Field } from '../components/Field.tsx'
+import { Finding, PageHeader } from '../components/Page.tsx'
 import { Empty, ErrorNote, Loading } from '../components/states.tsx'
 import { cashOn, cashSeries, currentSegments, segmentValue } from '../lib/cash.ts'
 import { date, eur, longDate, parseDecimal, pct } from '../lib/format.ts'
@@ -60,9 +61,8 @@ export default function Efectivo() {
 
   return (
     <main className="page">
-      <h1 className="serif title">Efectivo</h1>
-      <p className="lead">¿Cuánto tienes en liquidez y cuánto rinde?</p>
-      {finding && <p className="finding finding-top"><strong>Lo más llamativo:</strong> {finding}</p>}
+      <PageHeader title="Efectivo" lead="¿Cuánto tienes en liquidez y cuánto rinde?" />
+      {finding && <Finding>{finding}</Finding>}
 
       <div className="two-columns">
         <section>
@@ -70,7 +70,7 @@ export default function Efectivo() {
           <p className="muted small">Cada círculo es el inicio de un tramo. Dentro de un tramo, el saldo crece con la TAE.</p>
           {series.length < 2 ? <Empty>Aún no hay tramos con los que dibujar el saldo.</Empty> : (
             <ValueCostChart
-              points={series} marks={marks} height={280}
+              points={series} marks={marks} height={280} valueLabel="Saldo"
               description={`Saldo de efectivo de ${date(series[0].date)} a ${date(series[series.length - 1].date)}; ahora ${eur(total)}.`}
             />
           )}
@@ -114,6 +114,7 @@ function SegmentTable({ segments, end, readOnly, editingId, onEdit }: {
       <h2 className="h2">Tramos</h2>
       <p className="muted small">Un cambio de saldo o de TAE crea un tramo nuevo.</p>
       {sorted.length === 0 ? <Empty>Aún no hay tramos de efectivo.</Empty> : (
+        <div className="table-scroll">
         <table className="table">
           <thead>
             <tr><th>Cuenta</th><th>Desde</th><th className="num">Saldo</th><th className="num">TAE</th><th>Estado</th>{!readOnly && <th />}</tr>
@@ -147,6 +148,7 @@ function SegmentTable({ segments, end, readOnly, editingId, onEdit }: {
             ))}
           </tbody>
         </table>
+        </div>
       )}
       {remove.isError && <ErrorNote error={remove.error} />}
     </section>

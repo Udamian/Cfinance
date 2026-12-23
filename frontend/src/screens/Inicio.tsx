@@ -4,6 +4,7 @@ import { useCash, useEvolution, useInstruments, usePositions, useTrades } from '
 import type { CashSegment, EvolutionPoint, Instrument, Trade } from '../api/types.ts'
 import { Sparkline } from '../components/charts/Sparkline.tsx'
 import { ValueCostChart, type ChartMark, type ChartPoint } from '../components/charts/ValueCostChart.tsx'
+import { Finding } from '../components/Page.tsx'
 import { Empty, ErrorNote, Loading } from '../components/states.tsx'
 import { TradeCut } from '../components/TradeCut.tsx'
 import { periodStart } from '../lib/dates.ts'
@@ -118,12 +119,15 @@ export default function Inicio() {
               </li>
             ))}
           </ul>
-          {finding && <p className="finding"><strong>Lo más llamativo:</strong> {finding}</p>}
+          {finding && <Finding>{finding}</Finding>}
         </section>
 
         <section className="cut-column">
           {selectedId === null ? <Empty>Elige una operación para ver su Corte.</Empty> : (
-            <TradeCut tradeId={selectedId} portfolioId={pid} />
+            <>
+              <TradeCut tradeId={selectedId} portfolioId={pid} />
+              <p className="cut-more"><Link to={`/analisis?op=${selectedId}`}>Ver el análisis completo</Link></p>
+            </>
           )}
         </section>
       </div>
@@ -156,7 +160,7 @@ function AssetTabs({ portfolioId, total, positions, byIsin, cash, selected, onSe
     <div className="tabs" style={{ ['--tab-count' as string]: sorted.length + 2 }} role="group" aria-label="Activos">
       <Tab
         id="ALL" selected={selected} onSelect={onSelect} code="Inversiones" variation={signedPct(last.cost === 0 ? null : last.gain / last.cost)}
-        amount={eur(last.investments)} values={total.map((p) => p.investments)}
+        amount={eur(last.investments)} values={returnSeries(total)} zero={0}
       />
       {sorted.map((position) => (
         <AssetTab
@@ -175,17 +179,25 @@ function AssetTabs({ portfolioId, total, positions, byIsin, cash, selected, onSe
 /** La pestaña de un activo pide su propia evolución para dibujar el minigráfico. */
 function AssetTab(props: { portfolioId: number; isin: string; code: string; variation: string; amount: string; selected: TabId; onSelect: (id: TabId) => void }) {
   const evolution = useEvolution(props.portfolioId, props.isin)
-  const values = (evolution.data?.points ?? []).map((p) => p.investments)
-  return <Tab id={props.isin} code={props.code} variation={props.variation} amount={props.amount} values={values} selected={props.selected} onSelect={props.onSelect} />
+  const values = returnSeries(evolution.data?.points ?? [])
+  return <Tab id={props.isin} code={props.code} variation={props.variation} amount={props.amount} values={values} zero={0} selected={props.selected} onSelect={props.onSelect} />
 }
 
-function Tab({ id, code, variation, amount, values, selected, onSelect }: {
-  id: TabId; code: string; variation: string; amount: string; values: number[]; selected: TabId; onSelect: (id: TabId) => void
+/**
+ * Rentabilidad sobre el coste de cada día. Es lo que se dibuja en las pestañas: el valor en bruto sube a saltos con
+ * cada aportación y no dice nada de cómo le ha ido al activo.
+ */
+function returnSeries(points: EvolutionPoint[]): number[] {
+  return points.filter((p) => p.cost > 0).map((p) => p.investments / p.cost - 1)
+}
+
+function Tab({ id, code, variation, amount, values, zero, selected, onSelect }: {
+  id: TabId; code: string; variation: string; amount: string; values: number[]; zero?: number; selected: TabId; onSelect: (id: TabId) => void
 }) {
   return (
     <button type="button" className="tab lift" aria-pressed={selected === id} onClick={() => onSelect(id)}>
       <span className="tab-head"><span className="tab-code">{code}</span><span className="tab-variation">{variation}</span></span>
-      <Sparkline values={values} />
+      <Sparkline values={values} zero={zero} />
       <span className="tab-amount serif">{amount}</span>
     </button>
   )
@@ -276,11 +288,12 @@ function EvolutionPanel(props: EvolutionProps) {
           marks={marks}
           selectedMarkId={selectedTrade}
           onSelectMark={onSelectTrade}
+          valueLabel={tab === 'CASH' ? 'Saldo' : 'Valor'}
           description={`${title}, desde ${first ? longDate(first.date) : ''} hasta ${end ? longDate(end.date) : ''}`}
         />
       )}
       <p className="legend muted">
-        {tab === 'CASH' ? 'Línea continua: saldo estimado con el TAE.' : 'Línea continua: valor. Discontinua: coste. Círculos: compras. Rombo: venta.'}
+        {tab === 'CASH' ? 'Línea continua: saldo estimado con el TAE.' : 'Línea continua: valor. Discontinua: coste. Círculos: compras. Rombo: venta. Las pestañas dibujan la rentabilidad sobre el coste.'}
       </p>
     </>
   )

@@ -1,6 +1,12 @@
-/* CFinance · tokens del diseño Guarda. Fuente: docs/design/tokens.css y docs/design/design.md */
+/*
+ * CFinance · tokens del diseño Guarda. Fuente: docs/design/design.md.
+ *
+ * Los colores de las series de comparación (series-2…5) están validados con contraste y daltonismo para el
+ * fondo de cada tema; `series-1` es el azul de «tu compra», que además se dibuja más grueso.
+ */
 :root {
-  /* color */
+  color-scheme: light;
+
   --paper: #FBFBFA;
   --ink: #141B33;
   --muted: #4E566E;
@@ -10,21 +16,25 @@
   --footer-ink: #E9E5D6;
   --burgundy: #8A2A3B;
   --on-burgundy: #FFFFFF;
-  --ochre: #C4953D;            /* nunca para texto: 2,6:1 sobre paper */
+  --accent-text: #8A2A3B;        /* burdeos usado como texto */
+  --ochre: #C4953D;              /* nunca para texto: 2,6:1 sobre paper */
   --ochre-wash: rgba(196, 149, 61, 0.12);
   --finding: #F3ECDD;
-  --cost: #8F95AA;             /* nunca para texto: 2,9:1 sobre paper */
+  --cost: #8F95AA;               /* nunca para texto: 2,9:1 sobre paper */
   --area: rgba(22, 33, 63, 0.07);
+  --marble-filter: none;
+
   --series-1: #1F3563;
-  --series-2: #4F7F7C;
-  --series-3: #C4953D;
-  --series-4: #8A2A3B;
-  --series-5: #8C93A6;
+  --series-2: #008C7E;
+  --series-3: #B07D1F;
+  --series-4: #A33048;
+  --series-5: #7E5DB8;
 
   /* tipografía */
   --font-serif: 'Newsreader', serif;
   --font-sans: 'Instrument Sans', sans-serif;
   --fs-hero: 82px;
+  --fs-h1: 44px;
   --fs-h2: 22px;
   --fs-h3: 20px;
   --fs-quote: 16px;
@@ -42,13 +52,73 @@
   --stroke-value: 2.6px;
   --stroke-cost: 1.6px;
   --dash-cost: 6 5;
-  --marker: 11px;
+  --marker: 13.5px;              /* círculo de 11 px con trazo de 2,5 px */
+  --marker-selected: 18.5px;
   --marker-border: 2.5px;
   --marker-hit: 32px;
 
   /* movimiento */
   --ease-rise: cubic-bezier(.2, .7, .2, 1);
   --lift: translateY(-4px);
+}
+
+/* Tema oscuro («noche de tinta»): el mismo sistema sobre azul marino. Sigue al sistema salvo que se elija otro. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --paper: #10162A;
+    --ink: #ECE9DF;
+    --muted: #A9B0C6;
+    --card: #1B2340;
+    --grid: #2D3759;
+    --navy: #090D1A;
+    --footer-ink: #C9C6BA;
+    --burgundy: #9E3247;
+    --on-burgundy: #FFFFFF;
+    --accent-text: #EE96A6;
+    --ochre-wash: rgba(196, 149, 61, 0.13);
+    --finding: #292A38;
+    --cost: #737C9E;
+    --area: rgba(236, 233, 223, 0.07);
+    --marble-filter: brightness(0.72) saturate(0.85);
+    --series-1: #9FB8EE;
+    --series-2: #27B0A6;
+    --series-3: #B58B22;
+    --series-4: #C9546F;
+    --series-5: #9C80DA;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #10162A;
+  --ink: #ECE9DF;
+  --muted: #A9B0C6;
+  --card: #1B2340;
+  --grid: #2D3759;
+  --navy: #090D1A;
+  --footer-ink: #C9C6BA;
+  --burgundy: #9E3247;
+  --on-burgundy: #FFFFFF;
+  --accent-text: #EE96A6;
+  --ochre-wash: rgba(196, 149, 61, 0.13);
+  --finding: #292A38;
+  --cost: #737C9E;
+  --area: rgba(236, 233, 223, 0.07);
+  --marble-filter: brightness(0.72) saturate(0.85);
+  --series-1: #9FB8EE;
+  --series-2: #27B0A6;
+  --series-3: #B58B22;
+  --series-4: #C9546F;
+  --series-5: #9C80DA;
+}
+
+@media (max-width: 1000px) {
+  :root { --fs-hero: 64px; --fs-h1: 36px; }
+}
+
+@media (max-width: 640px) {
+  :root { --gutter: 16px; --fs-hero: clamp(40px, 13vw, 56px); --fs-h1: 30px; }
 }
 
 html {
@@ -66,5 +136,6 @@ body {
   * {
     animation: none !important;
     transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

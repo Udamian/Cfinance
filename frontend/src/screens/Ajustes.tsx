@@ -4,16 +4,13 @@ import { useCreatePortfolio, useInstruments, usePriceStatus, useRestoreBackup, u
 import { ApiError } from '../api/source.ts'
 import type { Instrument, PriceStatus, RestoreResult, Settings } from '../api/types.ts'
 import { Field } from '../components/Field.tsx'
+import { Finding, PageHeader } from '../components/Page.tsx'
 import { ErrorNote, Loading } from '../components/states.tsx'
 import { date, parseDecimal, pct } from '../lib/format.ts'
 import { codeOf, indexByIsin } from '../lib/instruments.ts'
+import { DATA_SOURCE_NOTE, LEGAL } from '../lib/legal.ts'
+import { setTheme, useThemePreference, type ThemePreference } from '../lib/theme.ts'
 import { usePortfolio } from '../state/portfolio.tsx'
-
-const LEGAL =
-  'CFinance es un proyecto de portfolio con fines educativos y demostrativos. No constituye asesoramiento financiero ' +
-  'ni una recomendación de compra o venta. Describe lo ocurrido con datos pasados; la rentabilidad pasada no garantiza ' +
-  'resultados futuros. Los datos proceden de Yahoo Finance con fines demostrativos, pueden contener errores y pueden no ' +
-  'estar actualizados.'
 
 export default function Ajustes() {
   const { portfolio, portfolios, select } = usePortfolio()
@@ -31,15 +28,15 @@ export default function Ajustes() {
 
   return (
     <main className="page">
-      <h1 className="serif title">Ajustes</h1>
-      <p className="lead">¿Cómo quieres que avise y compare la aplicación?</p>
-      {finding && <p className="finding finding-top"><strong>Lo más llamativo:</strong> {finding}</p>}
+      <PageHeader title="Ajustes" lead="¿Cómo quieres que avise y compare la aplicación?" />
+      {finding && <Finding>{finding}</Finding>}
 
       <div className="two-columns settings-columns">
         <div className="stack">
           <SettingsForm key={portfolio.id}
             settings={settings.data!} catalog={instruments.data!.filter((i) => i.inCatalog)} readOnly={readOnly} />
           <Backup portfolioId={portfolio.id} readOnly={readOnly} onRestored={(result) => select(result.portfolio.id)} />
+          <Appearance />
         </div>
         <div className="stack">
           <section>
@@ -54,7 +51,7 @@ export default function Ajustes() {
           <PriceStatusTable rows={status.data!} byIsin={byIsin} />
           <section>
             <h2 className="h2">Aviso legal</h2>
-            <p className="serif legal-text">{LEGAL}{portfolio.demo ? ' La cartera mostrada es ficticia.' : ''}</p>
+            <p className="serif legal-copy">{LEGAL} {DATA_SOURCE_NOTE}{portfolio.demo ? ' La cartera mostrada es ficticia.' : ''}</p>
             {readOnly && <p className="notice">En la demo pública esta pantalla es de solo lectura.</p>}
           </section>
         </div>
@@ -193,6 +190,25 @@ function Backup({ portfolioId, readOnly, onRestored }: { portfolioId: number; re
   )
 }
 
+// --- apariencia --------------------------------------------------------------------------------------
+
+const THEMES: [ThemePreference, string][] = [['system', 'Según el sistema'], ['light', 'Claro'], ['dark', 'Oscuro']]
+
+function Appearance() {
+  const theme = useThemePreference()
+  return (
+    <section>
+      <h2 className="h2">Apariencia</h2>
+      <p className="muted small">La elección se guarda solo en este navegador.</p>
+      <div className="segmented spaced" role="group" aria-label="Tema">
+        {THEMES.map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={theme === value} onClick={() => setTheme(value)}>{label}</button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 // --- cartera -----------------------------------------------------------------------------------------
 
 function PortfolioPicker({ portfolios, currentId, onSelect, readOnly }: {
@@ -241,6 +257,7 @@ function PriceStatusTable({ rows, byIsin }: { rows: PriceStatus[]; byIsin: Map<s
   return (
     <section>
       <h2 className="h2">Estado de los precios</h2>
+      <div className="table-scroll">
       <table className="table">
         <thead>
           <tr><th>Activo</th><th>Último precio</th><th className="num">Antigüedad</th><th>Listado</th></tr>
@@ -259,6 +276,7 @@ function PriceStatusTable({ rows, byIsin }: { rows: PriceStatus[]; byIsin: Map<s
           })}
         </tbody>
       </table>
+      </div>
       {rows.some((r) => r.lastError) && (
         <p className="note">{rows.filter((r) => r.lastError).map((r) => `${r.symbol}: ${r.lastError}`).join(' ')}</p>
       )}
