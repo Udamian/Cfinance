@@ -22,16 +22,23 @@ export function useCursor(positions: readonly number[]) {
   const last = positions.length - 1
   const active = index === null || last < 0 ? null : Math.min(index, last)
 
+  function follow(event: PointerEvent<HTMLElement>) {
+    const x = event.clientX - event.currentTarget.getBoundingClientRect().left
+    const nearest = nearestIndex(positions, x)
+    setIndex(nearest < 0 ? null : nearest)
+  }
+
   return {
     index: active,
     /** Para el contenedor del gráfico. */
     pointer: {
-      onPointerMove(event: PointerEvent<HTMLElement>) {
-        const x = event.clientX - event.currentTarget.getBoundingClientRect().left
-        const nearest = nearestIndex(positions, x)
-        setIndex(nearest < 0 ? null : nearest)
-      },
-      onPointerLeave() { setIndex(null) },
+      // `down` además de `move`: un toque en pantalla no genera movimiento.
+      onPointerDown: follow,
+      onPointerMove: follow,
+      // Al levantar el dedo el puntero «sale» del gráfico: el detalle se queda hasta tocar en otro sitio.
+      onPointerLeave(event: PointerEvent<HTMLElement>) { if (event.pointerType !== 'touch') setIndex(null) },
+      // El gesto era para desplazar la página.
+      onPointerCancel() { setIndex(null) },
     },
     /** Para el elemento que recibe el foco (el `svg`). */
     keyboard: {
