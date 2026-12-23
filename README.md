@@ -4,15 +4,30 @@ CFinance revisa cada compra de tu cartera con lo que se sabía ese día y lo que
 
 > CFinance reviews every purchase in your portfolio with what was known that day and what happened afterwards; it is not another portfolio tracker.
 
-**Estado:** fase 1 terminada; fase 2 en curso. Hecho en la fase 2: lotes FIFO, revisión de ventas, edición y borrado de operaciones, valoración de la cartera, evolución y efectivo, alternativa comparable, ajustes, copia de seguridad, recolector incremental, timing del mes, edición de instrumentos, estado de descarga e histórico de precios. Swagger queda como perfil opcional (`swagger`), comprobado con Boot 4.2. Falta cerrar la fase: verificar lo último con `mvnw verify` y el CI. El README completo, en español e inglés, se escribe en la fase 6.
+![Inicio: patrimonio, evolución frente al coste y el Corte de una compra](docs/img/inicio.png)
+
+*Cartera ficticia con precios inventados.*
+
+## Qué hace
+
+- **El Corte:** cada compra partida en dos por su fecha: a un lado lo que se sabía ese día (máximo y media de 12 meses, posición en el rango) y al otro lo que pasó después (1, 3 y 12 meses, peor caída). Junto a ello, el motivo que anotaste entonces.
+- **Comparador:** qué habría sido del mismo dinero en otros ETF el mismo día.
+- **Escenarios:** qué historial tiene cada ETF del catálogo en periodos de 12 meses, con el tamaño de la muestra a la vista.
+- **Cartera y efectivo:** lotes FIFO, evolución del valor frente al coste y efectivo remunerado.
+
+Describe lo ocurrido; no aconseja.
+
+![Análisis de una compra, en tema oscuro](docs/img/analisis-oscuro.png)
+
+**Estado:** la aplicación local está completa: backend, recolector y las siete pantallas, con tema claro y oscuro y adaptada a móvil. Falta la demo pública estática y el README en inglés (ver el [roadmap](docs/ROADMAP.md)).
 
 ## Cómo está organizado
 
 | Carpeta | Contenido | Estado |
 |---|---|---|
-| `backend/` | Spring Boot, Flyway y pruebas (Java 21) | Migración V1, cálculo del análisis, instrumentos, carteras, operaciones (alta, edición, borrado), lotes FIFO y revisión de compras y ventas; `mvnw verify` en verde |
+| `backend/` | API en Spring Boot, Flyway y pruebas (Java 21) | Análisis, carteras, operaciones con lotes FIFO, valoración, escenarios, efectivo, copia de seguridad y catálogo de 14 ETF |
 | `collector/` | Recolector de precios en Python con yfinance | Descarga incremental, detecta reajustes y mide la desviación del respaldo |
-| `frontend/` | React, TypeScript y Vite | Esqueleto con tokens y fuentes |
+| `frontend/` | React, TypeScript y Vite | Siete pantallas con gráficos SVG propios |
 | `docs/` | Documento del proyecto, diseño, roadmap y decisiones | Al día |
 
 El documento de referencia es [`docs/proyecto-v2.0.md`](docs/proyecto-v2.0.md); el sistema visual, [`docs/design/design.md`](docs/design/design.md); el plan, [`docs/ROADMAP.md`](docs/ROADMAP.md).
@@ -34,7 +49,9 @@ docker compose ps        # db debe aparecer como "healthy" y backend como "runni
 
 El backend responde en http://127.0.0.1:8080/actuator/health.
 
-Los datos viven en el volumen `cfinance_db` de tu máquina. Haz copias con la exportación JSON de la aplicación cuando exista (fase 2).
+Los datos viven en el volumen `cfinance_db` de tu máquina. Haz copias con la exportación JSON desde Ajustes.
+
+Al arrancar, Flyway crea el esquema y carga el catálogo de ETF ([`R__catalogo.sql`](backend/src/main/resources/db/catalog/R__catalogo.sql)). No pisa lo que ya tengas dado de alta.
 
 ## Comprobar los símbolos de Yahoo Finance
 
@@ -52,11 +69,11 @@ Deja el resultado en `collector/out/check_symbols.json`. El resultado de la últ
 
 ## Descargar precios a la base de datos
 
-Con la base de datos levantada y el instrumento ya dado de alta en el backend (su fila de `cotizacion` debe existir):
+Con el backend arrancado al menos una vez. Los 14 ETF del catálogo ya están dados de alta; cualquier otro hay que registrarlo antes en la aplicación.
 
 ```bash
 cfinance-collect VUAA.DE              # un símbolo
-cfinance-collect --all                # todos los dados de alta (la referencia antes que su respaldo)
+cfinance-collect --all                # todos los dados de alta (la referencia antes que su respaldo); tarda la primera vez
 cfinance-collect VUAA.DE --full       # vuelve a descargar el histórico completo
 ```
 
@@ -75,19 +92,23 @@ Cada prueba crea y borra su propio esquema, así que no toca tus datos.
 
 ## Front
 
-React + Vite + TypeScript. Pantallas: Inicio, Operaciones, Análisis, Comparador, Escenarios, Efectivo y Ajustes. Los gráficos son SVG escritos a mano, sin librería de gráficos.
+React + Vite + TypeScript. Pantallas: Inicio, Operaciones, Análisis, Comparador, Escenarios, Efectivo y Ajustes. Los gráficos son SVG escritos a mano, sin librería de gráficos, y se pueden recorrer con el ratón, el dedo o el teclado.
 
 ```bash
 cd frontend
 npm ci
 npm run dev:mock   # sin backend: una cartera ficticia en memoria (todas las pantallas, también escribir)
 npm run dev        # contra el backend local; /api se reenvía a http://127.0.0.1:8080
-npm test           # Vitest: formato, escalas, hallazgos, efectivo y pantallas
+npm test           # Vitest: cálculos de presentación, pantallas y contrato con los tipos del backend
 npm run lint
 npm run build      # compilación de producción
 ```
 
 Si el backend corre en otro puerto, cámbialo en `frontend/vite.config.ts` (`server.proxy`).
+
+## Licencia
+
+El código se publica con licencia [MIT](LICENSE). Las tipografías Newsreader e Instrument Sans tienen licencia SIL Open Font License. Los precios de Yahoo Finance no forman parte de esta licencia.
 
 ## Aviso
 

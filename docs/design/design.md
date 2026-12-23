@@ -55,7 +55,27 @@ Sistema visual del proyecto CFinance. Resume la estética, la identidad, la pale
 | `--cost` | `#8F95AA` | Línea discontinua del coste y tramo "antes" del Corte |
 | `--area` | `rgba(22,33,63,0.07)` | Relleno bajo la línea del valor |
 
-Paleta de series (comparador y reparto, en este orden): `#1F3563`, `#4F7F7C`, `#C4953D`, `#8A2A3B`, `#8C93A6`.
+Paleta de series (comparador y reparto, en este orden): `#1F3563`, `#008C7E`, `#B07D1F`, `#A33048`, `#7E5DB8`. Sustituye a la del diseño original, que no superaba las comprobaciones de luminosidad y saturación para daltonismo. La primera serie es «tu compra» y se dibuja más gruesa.
+
+### Tema oscuro
+
+El mismo sistema sobre azul marino. Sigue al sistema operativo salvo que se elija otro (botón de la cabecera o Ajustes › Apariencia).
+
+| Token | Claro | Oscuro |
+|---|---|---|
+| `paper` | `#FBFBFA` | `#10162A` |
+| `ink` | `#141B33` | `#ECE9DF` |
+| `muted` | `#4E566E` | `#A9B0C6` |
+| `card` | `#E7E9EC` | `#1B2340` |
+| `grid` | `#DCDEE4` | `#2D3759` |
+| `navy` | `#16213F` | `#090D1A` |
+| `burgundy` (fondo de selección) | `#8A2A3B` | `#9E3247` |
+| `accent-text` (burdeos como texto) | `#8A2A3B` | `#EE96A6` |
+| `finding` | `#F3ECDD` | `#292A38` |
+| `cost` | `#8F95AA` | `#737C9E` |
+| Series 1 a 5 | ver arriba | `#9FB8EE`, `#27B0A6`, `#B58B22`, `#C9546F`, `#9C80DA` |
+
+El jaspeado se atenúa (`brightness(.72) saturate(.85)`). El ocre no cambia.
 
 ### Paleta del jaspeado
 
@@ -155,9 +175,14 @@ y 750  ▓▓▓▓▓▓▓▓▓▓▓▓▓ pie legal (50 px, #16213F) ▓▓
 ```
 
 - **Jerarquía:** 1) patrimonio total; 2) la tira de activos; 3) la evolución y el Corte, a la par; 4) el hallazgo.
-- El menú está **arriba**, en una placa de papel sobre el jaspeado (siete entradas: Inicio, Operaciones, Análisis, Comparador, Escenarios, Efectivo, Ajustes).
+- El menú está **arriba**, en una placa de papel sobre el jaspeado (siete entradas: Inicio, Operaciones, Análisis, Comparador, Escenarios, Efectivo, Ajustes), con el botón de tema al lado.
 - Las seis pestañas de activo cruzan el borde inferior del jaspeado: arriba sobre la imagen, abajo sobre el papel.
-- Solo se diseñó escritorio. **Móvil: pendiente de diseño.**
+
+**Pantallas estrechas**
+- Hasta 1000 px las columnas se apilan y la cifra grande baja a 64 px.
+- Hasta 760 px el menú pasa a una fila que se desplaza en horizontal.
+- Hasta 640 px el margen lateral es de 16 px y las pestañas de activo se desplazan en horizontal.
+- Ninguna pantalla se desplaza de lado: las tablas anchas lo hacen dentro de su propia caja.
 
 ---
 
@@ -260,17 +285,17 @@ Patrimonio 14.092,06 € · invertido hoy 10.975,77 € · coste 9.159,82 € ·
 
 ---
 
-## 10. Gráficos en la implementación (React + Chart.js)
+## 10. Gráficos en la implementación
 
-- Línea del valor: `tension: 0`, sin puntos, `borderWidth: 2.6`.
-- Coste: `stepped: true` (tipo `'before'`), `borderDash: [6, 5]`, `borderWidth: 1.6`.
-- Rejilla: solo eje Y, 4–5 marcas, color `--grid`, sin borde de eje.
-- Marcas de operación: dataset aparte (`pointStyle: 'circle'` o `'rectRot'` para ventas), radio 5,5, borde 2,5.
-- Corte vertical: plugin propio que dibuje la línea ocre y rellene la zona izquierda con `ochre-wash`.
-- Sin leyenda nativa ni animaciones de entrada. El tooltip, si existe, es plano: fondo `paper`, borde de 1 px `grid`, sin sombra, y repite el formato numérico de la sección 9.
-- En la demo estática, los datos salen de JSON precalculado.
+SVG escrito a mano en React, sin librería de gráficos.
 
----
+- Línea del valor recta, sin puntos, 2,6 px. Coste escalonado, 1,6 px, discontinuo `6 5`.
+- Rejilla solo horizontal en `grid`. Marcas de operación: círculo para compras y rombo para ventas.
+- El Corte muestra siempre 12 meses a cada lado, con la línea de la operación en el centro; lo que aún no ha ocurrido se rotula «Aún no ha pasado».
+- Todos los gráficos tienen cursor con detalle: al pasar el ratón o el dedo, o con las flechas, Inicio, Fin y Escape.
+- El detalle es plano (fondo `paper`, borde de 1 px, sin sombra) y usa los formatos de la sección 9.
+- Junto a las cifras: un indicador de posición en el rango del año y una barra desde cero por cada horizonte, todas a la misma escala. La cifra con su signo está siempre escrita al lado.
+- Sin animaciones de entrada.
 
 ## 11. Accesibilidad
 
@@ -296,28 +321,28 @@ Patrimonio 14.092,06 € · invertido hoy 10.975,77 € · coste 9.159,82 € ·
 
 ## 13. Pantallas del proyecto y cómo aplican este sistema
 
-Solo **Inicio** está diseñada. Las otras seis heredan este sistema:
+Del diseño original solo **Inicio** estaba dibujada. Las otras heredan el sistema:
 
-| Pantalla | Pregunta que responde | Elementos del sistema que reutiliza |
+| Pantalla | Pregunta que responde | Cómo se resuelve |
 |---|---|---|
-| Inicio *(diseñada)* | ¿Cómo va mi cartera y cómo me fue en cada compra? | Todo lo anterior |
-| Registro de operación | ¿Qué decidí y por qué? | Formulario plano con campos `card`, motivo en Newsreader, pie legal |
-| Análisis | ¿Qué sabía ese día y qué pasó después? | El Corte a mayor tamaño, tablas de hechos |
-| Comparador | ¿Y si hubiera comprado otro activo ese día? | Paleta de series, barras planas con etiqueta y cifra |
-| Escenarios | ¿Qué historial tiene un periodo de 12 meses? | Gráfico de rango con línea de cero, nota "es historia, no predicción" |
-| Efectivo | ¿Cuánto tengo en liquidez y cuánto rinde? | Pestaña de Efectivo, cifras en texto grande |
-| Ajustes | ¿Cómo configuro la app? | Formularios planos, selección en burdeos |
+| Inicio | ¿Cómo va mi cartera y cómo me fue en cada compra? | Tarjeta del patrimonio, pestañas, evolución y Corte |
+| Operaciones | ¿Qué decidí y por qué? | Formulario y «cuaderno»: una entrada por operación, con el motivo en Newsreader |
+| Análisis | ¿Qué sabía ese día y qué pasó después? | El Corte a mayor tamaño y la entrada dentro del mes |
+| Comparador | ¿Y si hubiera comprado otro activo ese día? | Paleta de series, con la clave de color repetida en la tabla |
+| Escenarios | ¿Qué historial tiene un periodo de 12 meses? | Histograma y tabla con el tamaño de la muestra |
+| Efectivo | ¿Cuánto tengo en liquidez y cuánto rinde? | Cifras en texto grande, tramos y evolución del saldo |
+| Ajustes | ¿Cómo configuro la app? | Formularios planos, apariencia y aviso legal |
 
-El jaspeado puede ser más bajo (140–180 px) en las pantallas interiores.
+En las pantallas interiores el jaspeado es más bajo.
 
 ---
 
 ## 14. Limitaciones conocidas
 
-- No hay diseño móvil ni de tablet. El cuadro de referencia es de 1280 × 800.
-- Los estados de carga, error y vacío no están dibujados. Regla: texto plano y sin dibujos ("Sin datos para este periodo").
+- El móvil y el tema oscuro se diseñaron directamente en el código; no hay cuadros en el lienzo.
+- Los estados de carga, error y vacío son texto plano, sin dibujos.
 - El tamaño del número grande (82 px) está por encima de lo habitual en pantallas de aplicación; es una decisión consciente de identidad.
-- El foco de teclado visible está especificado aquí pero no dibujado en el prototipo.
+- Falta una revisión con herramientas de accesibilidad (axe o Lighthouse) y con lector de pantalla.
 
 ---
 
