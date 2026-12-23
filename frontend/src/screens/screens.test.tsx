@@ -1,11 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { DataSourceProvider } from '../api/context.tsx'
 import type { DataSource } from '../api/source.ts'
+import { mount } from '../test/mount.tsx'
 import type { CashSegment, InProgress, Scenario, HorizonComparison, Instrument, Trade, TradeAlternatives, TradeComparison } from '../api/types.ts'
-import { PortfolioProvider } from '../state/portfolio.tsx'
 import Comparador from './Comparador.tsx'
 import Efectivo from './Efectivo.tsx'
 import Escenarios from './Escenarios.tsx'
@@ -42,19 +39,6 @@ function source(overrides: Partial<DataSource>): DataSource {
     positions: async () => ({ valuationDate: '2026-12-04' }),
   }
   return { ...base, ...overrides } as unknown as DataSource
-}
-
-function mount(ui: React.ReactNode, dataSource: DataSource) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  return render(
-    <DataSourceProvider source={dataSource}>
-      <QueryClientProvider client={client}>
-        <MemoryRouter>
-          <PortfolioProvider>{ui}</PortfolioProvider>
-        </MemoryRouter>
-      </QueryClientProvider>
-    </DataSourceProvider>,
-  )
 }
 
 describe('Comparador', () => {
