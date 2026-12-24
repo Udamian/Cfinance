@@ -11,6 +11,8 @@ from collections.abc import Callable
 from datetime import date
 from typing import Any, TypeVar
 
+from cfinance_collector.certificates import ensure_ascii_ca_bundle
+
 MIN_INTERVAL_SECONDS = 0.5
 RETRY_DELAYS = (2.0, 5.0, 15.0)
 
@@ -79,6 +81,7 @@ def download_history(symbol: str, start: date | None = None) -> tuple[Any, str |
     """
 
     def request() -> tuple[Any, str | None]:
+        ensure_ascii_ca_bundle()  # antes de importar yfinance
         import yfinance as yf
 
         _PACER.wait()

@@ -77,6 +77,8 @@ cfinance-collect --all                # todos los dados de alta (la referencia a
 cfinance-collect VUAA.DE --full       # vuelve a descargar el histórico completo
 ```
 
+Si el usuario de Windows tiene tildes en su ruta, el recolector copia los certificados a una carpeta sin ellas mientras se ejecuta; sin eso, la descarga falla con `curl: (77)`.
+
 La primera vez baja el histórico completo; después solo pide desde unos días antes del último cierre guardado. En cada pasada compara los últimos cierres guardados con los de la fuente y, si difieren (un dividendo o un split reajusta la serie hacia atrás), rehace la serie de ese activo y lo dice. Si el instrumento tiene respaldo, calcula y guarda la desviación media frente a la referencia y avisa por encima del 0,5 %. Va a un máximo de 2 peticiones por segundo y reintenta, espaciando, ante un 429. Solo guarda cierres de sesiones terminadas; la barra del día en curso se descarta.
 
 ## Pruebas del recolector
