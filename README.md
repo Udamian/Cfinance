@@ -19,7 +19,7 @@ Describe lo ocurrido; no aconseja.
 
 ![Análisis de una compra, en tema oscuro](docs/img/analisis-oscuro.png)
 
-**Estado:** la aplicación local está completa: backend, recolector y las siete pantallas, con tema claro y oscuro y adaptada a móvil. La [demo pública](#demo-pública) se genera y compila, pero aún no está publicada. Falta también el README en inglés (ver el [roadmap](docs/ROADMAP.md)).
+**Estado:** la aplicación local está completa: backend, recolector y las siete pantallas, con tema claro y oscuro y adaptada a móvil. La [demo pública](https://udamian.github.io/demos/cfinance/) está publicada, de solo lectura y con una cartera ficticia. Falta también el README en inglés (ver el [roadmap](docs/ROADMAP.md)).
 
 ## Cómo está organizado
 
