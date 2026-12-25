@@ -9,7 +9,7 @@ Orden de trabajo: **backend y rebanada vertical primero**; el diseño de las pan
 | 2. Backend completo | Recolector completo, FIFO, edición y borrado, valoración, análisis completo, copia de seguridad, springdoc | Pasan las pruebas de la sección 16 del documento y Swagger documenta toda la API | Hecha. El recolector se sigue lanzando a mano |
 | 3. Front local | Inicio con el Corte, Registro, Análisis, Comparador y Ajustes | Se puede registrar, corregir y revisar una compra real desde el navegador | Hecha |
 | 4. Efectivo y escenarios | API y pantalla de Efectivo; escenarios hacia atrás con calidad de muestra | Los escenarios solo se muestran con al menos 250 ventanas | Hecha |
-| 5. Demo pública | Seed de la cartera ficticia, exportador con guarda, JSON validados, modo demo, GitHub Pages y Swagger estático | La URL pública funciona sin la máquina de Damián | En curso: semilla, exportador, sitio de solo lectura y script de publicación hechos y probados en CI; faltan el repositorio público, la primera publicación y el Swagger estático |
+| 5. Demo pública | Seed de la cartera ficticia, exportador con guarda, JSON validados, modo demo, GitHub Pages y Swagger estático | La URL pública funciona sin la máquina de Damián | En curso: semilla, exportador y sitio de solo lectura probados en CI; publicación integrada en el portfolio (`demos/cfinance/`), probada contra una copia local; faltan la primera publicación y el Swagger estático |
 | 6. Pulido y cierre | Móvil, tema oscuro, accesibilidad, README en español e inglés, portfolio | Un reclutador entiende el proyecto en 30 segundos | En curso: móvil y tema oscuro hechos; faltan revisión de accesibilidad con herramientas, README en inglés y ficha del portfolio |
 
 ## Diseño en paralelo

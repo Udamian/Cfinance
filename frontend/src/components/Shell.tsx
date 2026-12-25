@@ -64,6 +64,9 @@ function DemoStrip() {
     <p className="demo-strip">
       <strong>Demo con una cartera ficticia, de solo lectura.</strong>{' '}
       Datos de Yahoo Finance, uso demostrativo, hasta el {date(demo.data.cutOffDate)}.
+      {import.meta.env.VITE_DEMO_HOME && (
+        <>{' '}<a href={import.meta.env.VITE_DEMO_HOME}>Volver al portfolio</a></>
+      )}
     </p>
   )
 }

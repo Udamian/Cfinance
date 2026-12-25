@@ -125,15 +125,15 @@ npm run preview:demo                  # para verlo antes de publicar
 O todo seguido en PowerShell, desde la raíz (no hace falta activar nada):
 
 ```powershell
-.\scripts\actualizar-demo.ps1                                                              # no publica
-.\scripts\actualizar-demo.ps1 -Publicar https://github.com/USUARIO/cfinance-demo.git        # publica
+.\scripts\actualizar-demo.ps1              # no publica
+.\scripts\actualizar-demo.ps1 -Publicar    # publica
 ```
 
-La publicación va a un **repositorio aparte solo para la demo**, con GitHub Pages sobre su rama `main`. Cada publicación sustituye su contenido por un único commit (conserva `README.md` y `LICENSE`), y el script se niega a tocar un repositorio que tenga otra cosa. Se repite una vez al mes.
+La demo se publica dentro del [portfolio](https://udamian.github.io/), en `demos/cfinance/`. El script trabaja sobre una copia temporal del portfolio: sustituye solo esa carpeta, ejecuta el generador (el resultado de CFinance aparece en el buscador cuando la demo existe) y sube un commit a `main`. Se niega a escribir en un repositorio que no sea el portfolio. Se repite una vez al mes.
 
 Lo que protege tus datos: solo se exporta una cartera marcada como demo **y** idéntica a `demo/cartera.json` (operaciones, motivos y efectivo); de instrumentos y precios solo salen los del catálogo y los de la demo. `frontend/demo-data` y `frontend/dist-demo` no se suben a este repositorio.
 
-Los precios publicados son de Yahoo Finance, que no concede licencia de redistribución: la demo lo indica en todas las pantallas y puede retirarse borrando su repositorio.
+Los precios publicados son de Yahoo Finance, que no concede licencia de redistribución: la demo lo indica en todas las pantallas y puede retirarse borrando `demos/cfinance/` del portfolio y ejecutando `python tools/build.py`. Los datos ya publicados siguen en el historial de git de ese repositorio.
 
 ## Licencia
 

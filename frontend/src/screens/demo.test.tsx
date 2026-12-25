@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Shell } from '../components/Shell.tsx'
 import { mockSource } from '../test/mockSource.ts'
 import { mount } from '../test/mount.tsx'
@@ -14,10 +14,18 @@ const demoSource = () => mockSource({
 })
 
 describe('demo pública', () => {
+  afterEach(() => vi.unstubAllEnvs())
+
   it('dice en el marco que la cartera es ficticia, de dónde salen los datos y hasta cuándo', async () => {
     mount(<Shell><p>contenido</p></Shell>, demoSource())
     expect(await screen.findByText(/Demo con una cartera ficticia, de solo lectura/)).toBeInTheDocument()
     expect(screen.getByText(/Datos de Yahoo Finance, uso demostrativo, hasta el 23\/12\/2026/)).toBeInTheDocument()
+  })
+
+  it('enlaza de vuelta a la ficha del portfolio desde el que se abre', async () => {
+    vi.stubEnv('VITE_DEMO_HOME', '../../p/cfinance/')
+    mount(<Shell><p>contenido</p></Shell>, demoSource())
+    expect(await screen.findByRole('link', { name: 'Volver al portfolio' })).toHaveAttribute('href', '../../p/cfinance/')
   })
 
   it('en local no enseña ese rótulo', async () => {
