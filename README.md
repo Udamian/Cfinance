@@ -19,7 +19,7 @@ Describe lo ocurrido; no aconseja.
 
 ![Análisis de una compra, en tema oscuro](docs/img/analisis-oscuro.png)
 
-**Estado:** la aplicación local está completa: backend, recolector y las siete pantallas, con tema claro y oscuro y adaptada a móvil. Falta la demo pública estática y el README en inglés (ver el [roadmap](docs/ROADMAP.md)).
+**Estado:** la aplicación local está completa: backend, recolector y las siete pantallas, con tema claro y oscuro y adaptada a móvil. La [demo pública](#demo-pública) se genera y compila, pero aún no está publicada. Falta también el README en inglés (ver el [roadmap](docs/ROADMAP.md)).
 
 ## Cómo está organizado
 
@@ -28,6 +28,7 @@ Describe lo ocurrido; no aconseja.
 | `backend/` | API en Spring Boot, Flyway y pruebas (Java 21) | Análisis, carteras, operaciones con lotes FIFO, valoración, escenarios, efectivo, copia de seguridad y catálogo de 14 ETF |
 | `collector/` | Recolector de precios en Python con yfinance | Descarga incremental, detecta reajustes y mide la desviación del respaldo |
 | `frontend/` | React, TypeScript y Vite | Siete pantallas con gráficos SVG propios |
+| `demo/`, `scripts/` | Cartera ficticia de la demo y script que la actualiza y publica | Sin publicar |
 | `docs/` | Documento del proyecto, diseño, roadmap y decisiones | Al día |
 
 El documento de referencia es [`docs/proyecto-v2.0.md`](docs/proyecto-v2.0.md); el sistema visual, [`docs/design/design.md`](docs/design/design.md); el plan, [`docs/ROADMAP.md`](docs/ROADMAP.md).
@@ -107,6 +108,32 @@ npm run build      # compilación de producción
 ```
 
 Si el backend corre en otro puerto, cámbialo en `frontend/vite.config.ts` (`server.proxy`).
+
+## Demo pública
+
+Es el mismo front compilado como sitio estático de solo lectura: en lugar de la API lee ficheros JSON con sus respuestas. La cartera que enseña es ficticia y está descrita en [`demo/cartera.json`](demo/cartera.json): solo fechas, importes y motivos; el precio de cada operación es el cierre de ese día en tu base de datos.
+
+Con el backend en marcha, los precios descargados y el entorno del recolector activado:
+
+```bash
+python -m cfinance_collector.demo     # crea la cartera demo si falta y exporta a frontend/demo-data
+cd frontend
+npm run build:demo                    # sitio completo en frontend/dist-demo
+npm run preview:demo                  # para verlo antes de publicar
+```
+
+O todo seguido en PowerShell, desde la raíz (no hace falta activar nada):
+
+```powershell
+.\scripts\actualizar-demo.ps1                                                              # no publica
+.\scripts\actualizar-demo.ps1 -Publicar https://github.com/USUARIO/cfinance-demo.git        # publica
+```
+
+La publicación va a un **repositorio aparte solo para la demo**, con GitHub Pages sobre su rama `main`. Cada publicación sustituye su contenido por un único commit (conserva `README.md` y `LICENSE`), y el script se niega a tocar un repositorio que tenga otra cosa. Se repite una vez al mes.
+
+Lo que protege tus datos: solo se exporta una cartera marcada como demo **y** idéntica a `demo/cartera.json` (operaciones, motivos y efectivo); de instrumentos y precios solo salen los del catálogo y los de la demo. `frontend/demo-data` y `frontend/dist-demo` no se suben a este repositorio.
+
+Los precios publicados son de Yahoo Finance, que no concede licencia de redistribución: la demo lo indica en todas las pantallas y puede retirarse borrando su repositorio.
 
 ## Licencia
 

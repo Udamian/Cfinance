@@ -50,7 +50,9 @@ export default function Operaciones() {
     return (
       <main className="page narrow">
         <PageHeader title="Operaciones" lead="Lo que se decidió en esta cartera ficticia y lo que se escribió al hacerlo." />
-        <TradeList trades={trades.data} instruments={instruments.data} readOnly />
+        <div className="ops-readonly">
+          <TradeList trades={trades.data} instruments={instruments.data} readOnly />
+        </div>
       </main>
     )
   }
