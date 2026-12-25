@@ -1,6 +1,7 @@
 package com.cfinance.backend.valoracion;
 
 import com.cfinance.backend.analisis.PricePoint;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -21,6 +22,8 @@ import java.util.function.Function;
 public final class EvolutionCalculator {
 
     /** Un día de la evolución. Todo en euros con 6 decimales. */
+    // Con su nombre corto («Point») chocaría en OpenAPI con el punto de la serie de precios y uno pisaría al otro.
+    @Schema(name = "EvolutionPoint")
     public record Point(
             LocalDate date, BigDecimal investments, BigDecimal cost, BigDecimal gain, BigDecimal cash,
             BigDecimal patrimony) {

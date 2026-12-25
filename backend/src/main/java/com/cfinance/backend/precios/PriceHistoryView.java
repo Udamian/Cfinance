@@ -1,5 +1,6 @@
 package com.cfinance.backend.precios;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -15,6 +16,7 @@ import java.util.List;
 public record PriceHistoryView(String isin, String name, List<Point> points, List<Mark> trades) {
 
     /** {@code backup} es verdadero si el cierre viene de la serie de respaldo. */
+    @Schema(name = "PriceHistoryPoint")
     public record Point(LocalDate date, BigDecimal close, boolean backup) {
     }
 
