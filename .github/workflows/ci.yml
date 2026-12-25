@@ -70,3 +70,73 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
       - run: python -m pytest -q
+
+  # La demo de principio a fin: backend real + precios inventados -> exportador -> sitio estático.
+  demo:
+    name: Demo (exportador y sitio estático)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: cfinance
+          POSTGRES_USER: cfinance
+          POSTGRES_PASSWORD: cfinance
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cfinance -d cfinance"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      CFINANCE_DSN: postgresql://cfinance:cfinance@127.0.0.1:5432/cfinance
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Arrancar el backend
+        working-directory: backend
+        run: |
+          ./mvnw -B -q -DskipTests package
+          java -jar target/backend-*.jar --spring.profiles.active=swagger > backend.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:8080/actuator/health && exit 0
+            sleep 2
+          done
+          cat backend.log
+          exit 1
+      - name: Precios inventados y exportación
+        run: |
+          pip install -e ./collector
+          python collector/tests/e2e/fake_prices.py
+          cfinance-demo
+          cfinance-demo | tee segunda.txt
+          grep -q "ya existente" segunda.txt
+          python collector/tests/e2e/check_export.py frontend/demo-data http://127.0.0.1:8080/v3/api-docs
+      - name: Las pantallas con lo exportado y compilación de la demo
+        working-directory: frontend
+        run: |
+          npm ci
+          DEMO_DATA_DIR="$PWD/demo-data" npx vitest run src/test/export.test.tsx
+          npm run build:demo
+      - name: Registro del backend si algo falla
+        if: failure()
+        run: cat backend/backend.log || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-con-precios-inventados
+          path: frontend/dist-demo
+          include-hidden-files: true
+          retention-days: 7

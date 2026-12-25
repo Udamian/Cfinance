@@ -9,6 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "dev:mock": "vite --mode mock",
+    "build:demo": "tsc -b && vite build --mode demo",
+    "preview:demo": "vite preview --mode demo",
     "test": "vitest run",
     "api:types": "echo \"Pendiente: openapi-typescript contra http://127.0.0.1:8081/v3/api-docs (perfil swagger)\""
   },

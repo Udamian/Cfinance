@@ -1,0 +1,72 @@
+{
+  "nombre": "Cartera de demostración",
+  "comision": 1.00,
+  "ajustes": {
+    "defaultAlternative": "IE00BK5BQT80",
+    "staleDays": 5,
+    "priceDeviationPct": 3
+  },
+  "operaciones": [
+    {
+      "codigo": "VUAA",
+      "isin": "IE00BFMXXD54",
+      "fecha": "2024-08-06",
+      "tipo": "compra",
+      "importe": 1500,
+      "motivo": "Primera compra. Las bolsas han caído con fuerza estos días; empiezo igualmente, con una cantidad que no me quite el sueño."
+    },
+    {
+      "codigo": "VUAA",
+      "isin": "IE00BFMXXD54",
+      "fecha": "2025-02-18",
+      "tipo": "compra",
+      "importe": 2000,
+      "motivo": "El índice está en máximos. Aporto igualmente: no quiero quedarme esperando una caída que quizá no llegue."
+    },
+    {
+      "codigo": "EXUS",
+      "isin": "IE0006WW1TQ4",
+      "fecha": "2025-03-11",
+      "tipo": "compra",
+      "importe": 1200,
+      "motivo": "Demasiado peso en Estados Unidos. Añado mercados desarrollados de fuera."
+    },
+    {
+      "codigo": "VUAA",
+      "isin": "IE00BFMXXD54",
+      "fecha": "2025-04-08",
+      "tipo": "compra",
+      "importe": 1500,
+      "motivo": "Caída muy fuerte por los aranceles. Me da respeto, pero el plan era seguir aportando."
+    },
+    {
+      "codigo": "IUSN",
+      "isin": "IE00BF4RFH31",
+      "fecha": "2025-07-15",
+      "tipo": "compra",
+      "importe": 1000,
+      "motivo": "Algo de empresas pequeñas, que no tenía ninguna."
+    },
+    {
+      "codigo": "VUAA",
+      "isin": "IE00BFMXXD54",
+      "fecha": "2025-09-16",
+      "tipo": "venta",
+      "fraccion": 0.5,
+      "motivo": "Necesito liquidez para un gasto: vendo la mitad."
+    },
+    {
+      "codigo": "VUAA",
+      "isin": "IE00BFMXXD54",
+      "fecha": "2025-11-18",
+      "tipo": "compra",
+      "importe": 1000,
+      "motivo": "Ha bajado unos días. Repongo una parte de lo que vendí."
+    }
+  ],
+  "efectivo": [
+    { "nombre": "Cuenta remunerada", "desde": "2024-08-01", "saldo": 3000, "tae": 0.025 },
+    { "nombre": "Cuenta remunerada", "desde": "2025-04-08", "saldo": 1500, "tae": 0.02 },
+    { "nombre": "Cuenta remunerada", "desde": "2025-09-16", "saldo": 2400, "tae": 0.02 }
+  ]
+}

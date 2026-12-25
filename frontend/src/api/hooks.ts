@@ -11,6 +11,12 @@ export function usePortfolios() {
   return useQuery({ queryKey: ['portfolios'], queryFn: () => source.portfolios() })
 }
 
+/** Solo responde en la demo pública. */
+export function useDemo() {
+  const source = useDataSource()
+  return useQuery({ queryKey: ['demo'], queryFn: () => source.demo!(), enabled: source.demo !== undefined })
+}
+
 export function useInstruments() {
   const source = useDataSource()
   return useQuery({ queryKey: ['instruments'], queryFn: () => source.instruments() })

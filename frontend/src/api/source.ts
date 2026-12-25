@@ -31,6 +31,8 @@ import type {
  */
 export interface DataSource {
   readonly readOnly: boolean
+  /** Solo en la demo pública: de cuándo son los datos. */
+  demo?(): Promise<DemoMeta>
 
   portfolios(): Promise<Portfolio[]>
   createPortfolio(name: string): Promise<Portfolio>
@@ -68,6 +70,14 @@ export interface DataSource {
 
   exportBackup(portfolioId: number): Promise<BackupFile>
   restoreBackup(file: unknown): Promise<RestoreResult>
+}
+
+/** Cabecera de los datos de la demo pública (`meta.json`). */
+export interface DemoMeta {
+  cutOffDate: IsoDate
+  generatedOn: IsoDate
+  source: string
+  portfolioNotice: string
 }
 
 /** Error de la API con los avisos de validación que devolvió el backend (`{"errors": [...]}`). */

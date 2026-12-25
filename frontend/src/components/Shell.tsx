@@ -1,6 +1,6 @@
 import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { usePositions } from '../api/hooks.ts'
+import { useDemo, usePositions } from '../api/hooks.ts'
 import { date } from '../lib/format.ts'
 import { assetUrl } from '../lib/assets.ts'
 import { LEGAL } from '../lib/legal.ts'
@@ -32,6 +32,7 @@ export function Shell({ tall = false, children }: { tall?: boolean; children: Re
   return (
     <div className={`shell${tall ? ' shell-tall' : ''}`}>
       <a href="#contenido" className="skip-link" onClick={skipToContent}>Saltar al contenido</a>
+      <DemoStrip />
       <header className="marble" aria-label="Cabecera">
         <div className="marble-image" style={{ backgroundImage: `url(${assetUrl('guarda.jpg')})` }} aria-hidden="true" />
         <div className="plates">
@@ -52,6 +53,18 @@ export function Shell({ tall = false, children }: { tall?: boolean; children: Re
       <div id="contenido" className="content" tabIndex={-1}>{children}</div>
       <Footer />
     </div>
+  )
+}
+
+/** En la demo pública, en todas las pantallas: qué se está viendo, de dónde salen los datos y de cuándo son. */
+function DemoStrip() {
+  const demo = useDemo()
+  if (!demo.data) return null
+  return (
+    <p className="demo-strip">
+      <strong>Demo con una cartera ficticia, de solo lectura.</strong>{' '}
+      Datos de Yahoo Finance, uso demostrativo, hasta el {date(demo.data.cutOffDate)}.
+    </p>
   )
 }
 

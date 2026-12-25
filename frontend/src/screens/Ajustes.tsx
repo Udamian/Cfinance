@@ -35,7 +35,7 @@ export default function Ajustes() {
         <div className="stack">
           <SettingsForm key={portfolio.id}
             settings={settings.data!} catalog={instruments.data!.filter((i) => i.inCatalog)} readOnly={readOnly} />
-          <Backup portfolioId={portfolio.id} readOnly={readOnly} onRestored={(result) => select(result.portfolio.id)} />
+          {!readOnly && <Backup portfolioId={portfolio.id} onRestored={(result) => select(result.portfolio.id)} />}
           <Appearance />
         </div>
         <div className="stack">
@@ -124,7 +124,7 @@ function SettingsForm({ settings, catalog, readOnly }: { settings: Settings; cat
 
 // --- copia de seguridad ------------------------------------------------------------------------------
 
-function Backup({ portfolioId, readOnly, onRestored }: { portfolioId: number; readOnly: boolean; onRestored: (r: RestoreResult) => void }) {
+function Backup({ portfolioId, onRestored }: { portfolioId: number; onRestored: (r: RestoreResult) => void }) {
   const source = useDataSource()
   const restore = useRestoreBackup()
   const [message, setMessage] = useState<string | null>(null)
@@ -176,14 +176,12 @@ function Backup({ portfolioId, readOnly, onRestored }: { portfolioId: number; re
       </p>
       <div className="form-actions">
         <button type="button" className="action" onClick={exportFile}>Exportar copia en JSON</button>
-        {!readOnly && (
-          <label className="text-button file-button">
-            Importar copia…
-            <input type="file" accept="application/json,.json" onChange={importFile} hidden />
-          </label>
-        )}
+        <label className="text-button file-button">
+          Importar copia…
+          <input type="file" accept="application/json,.json" onChange={importFile} hidden />
+        </label>
       </div>
-      {!readOnly && <p className="notice">Importar una copia crea una cartera nueva con sus operaciones, efectivo y ajustes; no toca la actual.</p>}
+      <p className="notice">Importar una copia crea una cartera nueva con sus operaciones, efectivo y ajustes; no toca la actual.</p>
       {message && <p className="notice" role="status">{message}</p>}
       {error !== null && <ErrorNote error={error} />}
     </section>

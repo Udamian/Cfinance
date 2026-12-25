@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useDeleteTrade, useInstruments, useSaveInstrument, useSaveTrade, useTrades } from '../api/hooks.ts'
+import { useDataSource } from '../api/context.tsx'
 import { ApiError } from '../api/source.ts'
 import type { Instrument, Trade, TradeCreated, TradeRequest, ValidationIssue } from '../api/types.ts'
 import { Field } from '../components/Field.tsx'
@@ -39,10 +40,20 @@ export default function Operaciones() {
   const trades = useTrades(portfolio.id)
   const instruments = useInstruments()
   const [editing, setEditing] = useState<Trade | null>(null)
+  const { readOnly } = useDataSource()
 
   if (trades.isPending || instruments.isPending) return <main className="page"><Loading /></main>
   if (trades.isError) return <main className="page"><ErrorNote error={trades.error} /></main>
   if (instruments.isError) return <main className="page"><ErrorNote error={instruments.error} /></main>
+
+  if (readOnly) {
+    return (
+      <main className="page narrow">
+        <PageHeader title="Operaciones" lead="Lo que se decidió en esta cartera ficticia y lo que se escribió al hacerlo." />
+        <TradeList trades={trades.data} instruments={instruments.data} readOnly />
+      </main>
+    )
+  }
 
   return (
     <main className="page">
@@ -259,8 +270,9 @@ function InstrumentPanel({ onCreated, onCancel }: { onCreated: (isin: string) =>
 // --- cuaderno de operaciones -----------------------------------------------------------------------
 
 /** Las operaciones de más reciente a más antigua, con lo que se escribió al hacerlas. */
-function TradeList({ trades, instruments, editingId, onEdit, onDeleted }: {
-  trades: Trade[]; instruments: Instrument[]; editingId: number | null; onEdit: (t: Trade) => void; onDeleted: (id: number) => void
+function TradeList({ trades, instruments, readOnly = false, editingId = null, onEdit, onDeleted }: {
+  trades: Trade[]; instruments: Instrument[]; readOnly?: boolean
+  editingId?: number | null; onEdit?: (t: Trade) => void; onDeleted?: (id: number) => void
 }) {
   const byIsin = indexByIsin(instruments)
   const remove = useDeleteTrade()
@@ -268,7 +280,7 @@ function TradeList({ trades, instruments, editingId, onEdit, onDeleted }: {
 
   return (
     <section>
-      <h2 className="h2">Tu cuaderno de operaciones</h2>
+      <h2 className="h2">{readOnly ? 'El cuaderno de operaciones' : 'Tu cuaderno de operaciones'}</h2>
       {trades.length === 0 ? <Empty>Aún no hay operaciones. La primera que guardes aparecerá aquí.</Empty> : (
         <>
           <p className="muted small">
@@ -294,14 +306,18 @@ function TradeList({ trades, instruments, editingId, onEdit, onDeleted }: {
                         <>
                           <span>¿Borrar?</span>
                           <button type="button" className="text-button danger" disabled={remove.isPending}
-                            onClick={() => remove.mutate(t.id, { onSuccess: () => { setConfirming(null); onDeleted(t.id) } })}>Sí, borrar</button>
+                            onClick={() => remove.mutate(t.id, { onSuccess: () => { setConfirming(null); onDeleted?.(t.id) } })}>Sí, borrar</button>
                           <button type="button" className="text-button" onClick={() => setConfirming(null)}>No</button>
                         </>
                       ) : (
                         <>
                           <Link to={`/analisis?op=${t.id}`} className="text-button" aria-label={`Ver el análisis de la operación del ${date(t.date)}`}>Ver el Corte</Link>
-                          <button type="button" className="text-button" onClick={() => onEdit(t)} aria-label={`Editar la operación del ${date(t.date)}`}>Editar</button>
-                          <button type="button" className="text-button" onClick={() => setConfirming(t.id)} aria-label={`Borrar la operación del ${date(t.date)}`}>Borrar</button>
+                          {!readOnly && (
+                            <>
+                              <button type="button" className="text-button" onClick={() => onEdit?.(t)} aria-label={`Editar la operación del ${date(t.date)}`}>Editar</button>
+                              <button type="button" className="text-button" onClick={() => setConfirming(t.id)} aria-label={`Borrar la operación del ${date(t.date)}`}>Borrar</button>
+                            </>
+                          )}
                         </>
                       )}
                     </span>
@@ -311,9 +327,11 @@ function TradeList({ trades, instruments, editingId, onEdit, onDeleted }: {
             })}
           </ul>
           {remove.isError && <ErrorNote error={remove.error} />}
-          <p className="muted small note-below">
-            Corregir o borrar una compra recalcula los lotes y los análisis de ese ETF. Se rechaza si deja sin cobertura una venta posterior.
-          </p>
+          {!readOnly && (
+            <p className="muted small note-below">
+              Corregir o borrar una compra recalcula los lotes y los análisis de ese ETF. Se rechaza si deja sin cobertura una venta posterior.
+            </p>
+          )}
         </>
       )}
     </section>

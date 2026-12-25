@@ -15,6 +15,7 @@ dev = ["pytest>=8"]
 [project.scripts]
 cfinance-check = "cfinance_collector.check_symbols:main"
 cfinance-collect = "cfinance_collector.collect:main"
+cfinance-demo = "cfinance_collector.demo:main"
 
 [build-system]
 requires = ["setuptools>=68"]

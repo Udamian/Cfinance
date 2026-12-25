@@ -21,6 +21,9 @@ build/
 # Front
 frontend/node_modules/
 frontend/dist/
+# Demo: datos exportados (derivados de Yahoo) y sitio compilado; se publican fuera de este repositorio
+frontend/demo-data/
+frontend/dist-demo/
 
 # Editores y sistema
 .idea/
