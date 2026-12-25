@@ -44,7 +44,8 @@ def main() -> None:
                 price *= 1 + walk.gauss(0.0004, 0.009)
                 close = Decimal(f"{price:.4f}")
                 rows.append(store.PriceRow(fecha=day, cierre=close, cierre_ajustado=close))
-            store.upsert_prices(conn, listing_id, rows, "inventado")
+            # La columna solo admite «yfinance» o «csv»; lo inventado entra como «csv».
+            store.upsert_prices(conn, listing_id, rows, "csv")
             store.refresh_status(conn, listing_id, None)
         print(f"Precios inventados para {len(listings)} listados, hasta {end}.")
 
