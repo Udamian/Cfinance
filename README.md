@@ -2,6 +2,8 @@
 
 CFinance revisa cada compra de tu cartera con lo que se sabía ese día y lo que ocurrió después; no es otro rastreador de carteras.
 
+**[Probar la demo](https://udamian.github.io/demos/cfinance/)**: cartera ficticia, solo lectura, sin registro.
+
 > CFinance reviews every purchase in your portfolio with what was known that day and what happened afterwards; it is not another portfolio tracker.
 
 ![Inicio: patrimonio, evolución frente al coste y el Corte de una compra](docs/img/inicio.png)
@@ -28,7 +30,7 @@ Describe lo ocurrido; no aconseja.
 | `backend/` | API en Spring Boot, Flyway y pruebas (Java 21) | Análisis, carteras, operaciones con lotes FIFO, valoración, escenarios, efectivo, copia de seguridad y catálogo de 14 ETF |
 | `collector/` | Recolector de precios en Python con yfinance | Descarga incremental, detecta reajustes y mide la desviación del respaldo |
 | `frontend/` | React, TypeScript y Vite | Siete pantallas con gráficos SVG propios |
-| `demo/`, `scripts/` | Cartera ficticia de la demo y script que la actualiza y publica | Sin publicar |
+| `demo/`, `scripts/` | Cartera ficticia de la demo y script que la actualiza y publica | Demo publicada en el portfolio |
 | `docs/` | Documento del proyecto, diseño, roadmap y decisiones | Al día |
 
 El documento de referencia es [`docs/proyecto-v2.0.md`](docs/proyecto-v2.0.md); el sistema visual, [`docs/design/design.md`](docs/design/design.md); el plan, [`docs/ROADMAP.md`](docs/ROADMAP.md).
