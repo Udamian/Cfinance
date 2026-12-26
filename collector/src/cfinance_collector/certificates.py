@@ -1,7 +1,7 @@
 """Certificados TLS cuando la ruta del usuario de Windows tiene tildes.
 
 yfinance descarga con ``curl_cffi``, que no consigue abrir el fichero de certificados si su ruta lleva caracteres
-fuera de ASCII (por ejemplo ``C:\\Users\\Damián\\...``) y falla con ``curl: (77)``. Se copia ese mismo fichero a una
+fuera de ASCII (por ejemplo ``C:\\Users\\José\\...``) y falla con ``curl: (77)``. Se copia ese mismo fichero a una
 carpeta sin tildes y se le indica a ``curl_cffi`` que use la copia mientras dura el proceso. La verificación de
 certificados no cambia: son los mismos.
 

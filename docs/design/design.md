@@ -5,7 +5,7 @@ Sistema visual del proyecto CFinance. Resume la estética, la identidad, la pale
 - **Estado:** fase 1 (diseño visual) cerrada. Este documento describe el diseño; no es código de la aplicación.
 - **Fuente:** el cuadro `F1Guarda` de la página "Ronda final" del lienzo de diseño (1280 × 800 px, pantalla de inicio).
 - **Datos del diseño:** la cartera mostrada es ficticia y los precios son inventados. Eso es parte del diseño: toda la demo pública debe seguir siéndolo.
-- **Logo:** el logo real es la "C" de cuatro colores de Damián, que hace de C en "CFinance". No está incluido en este paquete. Las capturas locales usaban una C azul provisional.
+- **Logo:** el logo real es la "C" de cuatro colores, que hace de C en "CFinance". No está incluido en este paquete. Las capturas locales usaban una C azul provisional.
 
 ---
 

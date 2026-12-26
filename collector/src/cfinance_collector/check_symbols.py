@@ -25,7 +25,7 @@ from typing import Any
 
 from cfinance_collector.yahoo import download_history
 
-# Los cuatro ETF de Damián (referencia en Xetra y respaldo en Milán cuando se conoce)
+# Los cuatro ETF iniciales (referencia en Xetra y respaldo en Milán cuando se conoce)
 # y los candidatos del catálogo (sección 8 del documento). Los candidatos no están verificados.
 DEFAULT_SYMBOLS: tuple[str, ...] = (
     "VUAA.DE", "VUAA.MI",

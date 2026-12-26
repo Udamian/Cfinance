@@ -1,6 +1,6 @@
 # Símbolos de Yahoo Finance verificados
 
-Resultado del script `cfinance-check` (pendiente 2 del documento v2.0), ejecutado por Damián el 11 de diciembre de 2026 hacia las 16:34 hora de Madrid. Todos los símbolos devuelven la divisa en euros salvo los que no tienen datos.
+Resultado del script `cfinance-check` (pendiente 2 del documento v2.0), ejecutado el 11 de diciembre de 2026 hacia las 16:34 hora de Madrid. Todos los símbolos devuelven la divisa en euros salvo los que no tienen datos.
 
 | Símbolo | Primera fecha | Filas | Hueco máximo | Estado |
 |---|---|---:|---:|---|
@@ -25,7 +25,7 @@ Resultado del script `cfinance-check` (pendiente 2 del documento v2.0), ejecutad
 
 ## Qué implica
 
-- **Los cuatro ETF de Damián tienen listado de referencia válido en Xetra y en euros.** Solo VUAA necesita serie de respaldo (VUAA.MI, desde 2019-05-14). Con EXUS no hace falta: Milán empieza dos meses después que Xetra.
+- **Los cuatro ETF iniciales tienen listado de referencia válido en Xetra y en euros.** Solo VUAA necesita serie de respaldo (VUAA.MI, desde 2019-05-14). Con EXUS no hace falta: Milán empieza dos meses después que Xetra.
 - **Contexto completo de EXUS:** con 12 meses de histórico previo, las compras de EXUS deben ser del 11 de marzo de 2025 o posteriores (confirma la restricción de la sección 15.3 del documento).
 - **Catálogo:** 14 de los 15 activos previstos tienen histórico en euros. Falta el ETF de renta fija (la «plaza 15»).
 - **Hueco de 10 días en SXRV.DE:** los demás símbolos no pasan de 6 días (festivos largos). Hay que comprobar si es un fallo de Yahoo antes de incluirlo en el catálogo.

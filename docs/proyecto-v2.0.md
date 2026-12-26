@@ -1,43 +1,33 @@
 # CFinance: documento del proyecto
 
-Versión 2.0 · diseño funcional cerrado (los pendientes están en la sección 20) · 7 de diciembre de 2026 · Damián Cambeiro
+Versión 2.0 · diseño funcional cerrado (los pendientes están en la sección 20) · 7 de diciembre de 2026
 
-Sustituye al «Informe de traspaso: Revisor de decisiones de inversión» del 6 de diciembre de 2026. Nombre de trabajo anterior: «Revisor de decisiones».
+## 0. Cómo leer este documento
 
-## 0. Cómo usar este documento
-
-Adjúntalo o pégalo al empezar una conversación nueva y escribe, por ejemplo: «Continuamos CFinance desde la etapa 1 (diseño visual). Lee el documento y propón la dirección estética y los wireframes». Contiene decisiones cerradas, datos comprobados y pendientes.
+Recoge las decisiones de diseño, los datos comprobados y los pendientes.
 
 Convenciones:
 
-- **Decidido** significa cerrado en conversación con Damián. No se reabre sin motivo.
+- **Decidido** significa cerrado. No se reabre sin motivo.
 - **Provisional** es un valor propuesto que se puede cambiar (umbrales, nombres).
 - **No verificado** no debe darse por cierto hasta comprobarlo.
-- Hasta que Damián lo indique, no se escribe código: este documento es solo diseño.
 
 ## 1. Resumen
 
-CFinance convierte las operaciones de un bróker (MyInvestor) en un histórico verificable y revisa cada compra: qué se sabía ese día y qué ocurrió después.
+CFinance convierte las operaciones de un bróker en un histórico verificable y revisa cada compra: qué se sabía ese día y qué ocurrió después.
 
 La aplicación completa funciona solo en local (Spring Boot, PostgreSQL y un recolector de precios en Python). La demo pública es una página estática en GitHub Pages que lee ficheros JSON precalculados de una cartera ficticia con precios reales de Yahoo Finance.
 
 Primera línea prevista del README, en español e inglés: «CFinance revisa cada compra de tu cartera con lo que se sabía ese día y lo que ocurrió después; no es otro rastreador de carteras» y «CFinance reviews every purchase in your portfolio with what was known that day and what happened afterwards; it is not another portfolio tracker».
 
+## 2. Restricciones
+
+- Infraestructura 100 % gratuita.
+- Demo pública sin datos personales y repositorio que arranca con `docker compose up`.
+
+## 3. Enfoque
+
 Por qué no es otro rastreador de carteras: herramientas como [Ghostfolio](https://github.com/ghostfolio/ghostfolio) ya consolidan carteras; el foco aquí es revisar cada decisión sin mirar el futuro.
-
-## 2. Perfil, objetivo y restricciones
-
-- Damián Cambeiro, desarrollador junior. Estudios: DAM y especialización en Big Data e IA. Prácticas: Python y Odoo, APIs REST, n8n y una solución RAG.
-- Busca empleo en backend y datos con Python y Java/Spring Boot. Quiere añadir Java al portfolio.
-- Portfolio publicado en Udamian.github.io: un buscador ficticio llamado «Cambeiro», con una página por proyecto. Proyectos actuales: RelocationDevs (Streamlit, datos reales, demo viva) y YTM Sync (app de Spicetify en TypeScript con ayudante en Python; demo en vídeo).
-- Restricciones: infraestructura 100 % gratuita; demo real o, si no es viable, repositorio que arranque con `docker compose up` más Swagger; la demo pública no puede usar datos personales.
-- Formato preferido para presentar ideas: título, base, ejemplo concreto y dos habilidades que destacan.
-
-## 3. Cómo se llegó a este proyecto
-
-De unas 30 ideas sobre backend, datos, IA y automatización, un concurso con métricas ponderadas (valor empresarial 30 %, viabilidad 25 %, impacto en el reclutador 20 %, motivación 15 %, originalidad 10 %) dio este resultado: Revisor de inversiones 7,95; Cultivos con sensores IoT 7,10; API de RelocationDevs en Java 6,98. Ganador provisional: este proyecto (el concurso no se cerró formalmente). Quedaron eliminados Detective de la luz, Salud del coche (decisión de Damián) y Lonja en directo.
-
-Reserva: Cultivos con sensores IoT, que Damián haría con sensores reales; faltan datos (sensores, presupuesto, conexión en la finca). Se decide más adelante si pasa a ser el segundo proyecto.
 
 ## 4. Decisiones cerradas
 
@@ -45,7 +35,7 @@ Reserva: Cultivos con sensores IoT, que Damián haría con sensores reales; falt
 |---|---|
 | Ejecución | La aplicación completa funciona solo en local. No hay backend ni base de datos alojados. |
 | Demo | Página estática en GitHub Pages que lee JSON precalculados. Precios reales de Yahoo, cartera ficticia rotulada, fecha de corte siempre visible. Se actualiza a mano desde local una vez al mes, con series diarias. |
-| Entrada de datos | Solo formulario manual. No hay importación de Excel ni CSV de operaciones (MyInvestor no ofrece exportación a Damián). |
+| Entrada de datos | Solo formulario manual. No hay importación de Excel ni CSV de operaciones. |
 | Funciones añadidas | Motivo o anotación en cada operación, revisión de ventas, timing frente a azar en cada compra, y calidad visible (Swagger estático y README en español e inglés). |
 | Idioma | Interfaz en español. README en español e inglés. |
 | Corrección de datos | Las operaciones se pueden editar y borrar; los lotes y análisis afectados se recalculan. |
@@ -141,14 +131,14 @@ Lecturas: el número de filas es coherente con unas 250 sesiones al año, sin hu
 - **Twelve Data (gratis):** 800 peticiones al día, pero su cobertura gratuita de ETF europeos no está confirmada y `/time_series` de esos ETF parece requerir el plan Basic o superior (de pago desde 79 $ al mes).
 - **EODHD (gratis):** un año de histórico; no sirve para compras antiguas.
 - **Stooq:** CSV gratuito con captcha y límite diario. No verificado: cobertura y condiciones de uso.
-- **Exportar desde Yahoo:** solo carteras creadas en Yahoo, y no importa nada de MyInvestor.
+- **Exportar desde Yahoo:** solo carteras creadas en Yahoo, y no importa nada del bróker.
 
 ### 7.4 Yahoo Finance: riesgos
 
 - No hay API oficial desde 2017. yfinance (no oficial, Apache 2.0) se presenta en su [README](https://raw.githubusercontent.com/ranaroussi/yfinance/main/README.md) como «para investigación y educación» y recuerda que la API de Yahoo es «solo para uso personal».
 - Sin contrato ni aviso de cambios. Son habituales los errores 429, y las IP de nube compartidas pueden verse limitadas. Yahoo bloquea las conexiones sin huella de navegador, por lo que yfinance usa curl_cffi (la versión 1.8.0, del 3 de noviembre de 2026, lo exige en 0.17 o superior).
 - Según un README de terceros de enero de 2026, `/v7/finance/quote` está roto, la descarga CSV histórica pide autenticación y `/v8/finance/chart` funciona sin ella.
-- Veredicto: la mejor opción gratuita y práctica para uso personal con ETF europeos, pero no apta como dependencia crítica ni para publicar datos derivados. La demo los publica bajo responsabilidad de Damián (sección 18).
+- Veredicto: la mejor opción gratuita y práctica para uso personal con ETF europeos, pero no apta como dependencia crítica ni para publicar datos derivados. La demo los publica bajo responsabilidad del autor (sección 18).
 
 ### 7.5 Serie de respaldo
 
@@ -170,9 +160,9 @@ Lecturas: el número de filas es coherente con unas 250 sesiones al año, sin hu
 
 ## 8. Catálogo de la demo
 
-Unos 15 ETF, todos de acumulación, listados en Xetra en euros. Sirve para el comparador, los escenarios y los gráficos de la demo. Cualquier ISIN que Damián registre en local recibe su histórico completo bajo demanda.
+Unos 15 ETF, todos de acumulación, listados en Xetra en euros. Sirve para el comparador, los escenarios y los gráficos de la demo. Cualquier ISIN que se registre en local recibe su histórico completo bajo demanda.
 
-**Los cuatro de Damián (confirmados):**
+**Los cuatro iniciales (confirmados):**
 
 | Ticker Xetra | Nombre | ISIN |
 |---|---|---|
@@ -183,7 +173,7 @@ Unos 15 ETF, todos de acumulación, listados en Xetra en euros. Sirve para el co
 
 Datos de los fondos: EXUS lanzado el 6 de marzo de 2024 (USD, acumula, comisión 0,15 %); WSML/IUSN lanzado el 27 de marzo de 2018 (USD, acumula, comisión 0,35 %). Los fondos tienen divisa base USD, pero su cotización en Xetra es en euros.
 
-**Candidatos propuestos por Claude (no verificados; nombres, tickers e ISIN por comprobar):**
+**Candidatos (no verificados; nombres, tickers e ISIN por comprobar):**
 
 - SXR8.DE: iShares Core S&P 500.
 - VWCE.DE: Vanguard FTSE All-World.
@@ -446,22 +436,15 @@ Pruebas previstas:
 - El exportador rechaza una cartera que no sea demo.
 - Los JSON exportados cumplen el esquema OpenAPI y coinciden con ficheros de referencia.
 
-## 17. Qué ve un reclutador
+## 17. Qué se entrega
 
-- La demo en GitHub Pages, con precios reales, una cartera ficticia rotulada y actualización mensual, enlazada desde la página del proyecto en el portfolio.
-- El repositorio con `docker compose up`, un README en español e inglés, un Swagger estático publicado junto a la demo.
-- Limitación honesta: la demo no ejecuta Java en vivo; esa parte se demuestra con el repositorio y las pruebas.
-
-Puntos fuertes:
-
-- Problema entendible en 30 segundos: «¿fue buena mi compra con lo que se sabía ese día?».
-- Rigor en los cálculos: no mirar el futuro, dinero con precisión y pruebas.
-- Stack habitual en backend: Java, Spring, PostgreSQL, Flyway, Testcontainers y Docker.
-- Combina Java, Python y TypeScript, y es distinto de RelocationDevs y YTM Sync.
+- La demo en GitHub Pages, con precios reales, una cartera ficticia rotulada y actualización mensual.
+- El repositorio con `docker compose up`, un README en español e inglés y un Swagger estático publicado junto a la demo.
+- Limitación: la demo no ejecuta Java en vivo; esa parte se comprueba con el repositorio y las pruebas.
 
 ## 18. Riesgos y reglas de honestidad
 
-- **Datos de Yahoo en la demo pública:** yfinance es de uso personal y no hay licencia de redistribución. Se publican datos derivados bajo responsabilidad de Damián, con atribución y aviso visible («Datos de Yahoo Finance, uso demostrativo, hasta tal fecha»), fuera de la rama principal y con la posibilidad de retirarlos. No es asesoramiento legal.
+- **Datos de Yahoo en la demo pública:** yfinance es de uso personal y no hay licencia de redistribución. Se publican datos derivados bajo responsabilidad del autor, con atribución y aviso visible («Datos de Yahoo Finance, uso demostrativo, hasta tal fecha»), fuera de la rama principal y con la posibilidad de retirarlos. No es asesoramiento legal.
 - **yfinance inestable:** plan B con CSV manual de precios.
 - **Parecer asesoramiento financiero:** solo describe lo ocurrido; aviso visible en la web.
 - **Datos reales:** la cartera de la demo es ficticia y está rotulada; el exportador tiene guarda.
@@ -481,7 +464,7 @@ Puntos fuertes:
 
 El proyecto se hará completo, por etapas en orden de dependencias y sin plazos: se avanza poco a poco. Cada etapa deja algo que se puede enseñar. Las tareas detalladas de cada una se desglosan al empezarla.
 
-**Etapa 1: diseño visual y de experiencia.** Dirección estética (identidad, paleta, tipografía, tema claro y oscuro), wireframes y mockups de las siete pantallas, y sistema de componentes (tablas, gráficos, avisos). Incluye el gráfico del «antes y después», los estados «aún no disponible», «histórico corto» y «dato antiguo», la accesibilidad (contraste, no depender solo del color), el uso en móvil y la coherencia con el portfolio «Cambeiro». Criterio: la interfaz no debe sugerir consejo, así que nada de verdes y rojos como veredicto de «bueno» o «malo». Hecho cuando: hay mockups aprobados de todas las pantallas y una guía de estilo breve.
+**Etapa 1: diseño visual y de experiencia.** Dirección estética (identidad, paleta, tipografía, tema claro y oscuro), wireframes y mockups de las siete pantallas, y sistema de componentes (tablas, gráficos, avisos). Incluye el gráfico del «antes y después», los estados «aún no disponible», «histórico corto» y «dato antiguo», la accesibilidad (contraste, no depender solo del color), el uso en móvil. Criterio: la interfaz no debe sugerir consejo, así que nada de verdes y rojos como veredicto de «bueno» o «malo». Hecho cuando: hay mockups aprobados de todas las pantallas y una guía de estilo breve.
 
 **Etapa 2: base y rebanada vertical.** Repositorio, Docker Compose, migración de las 8 tablas, alta de instrumentos, `POST /trades` con validaciones, recolector mínimo de un ETF y `GET /trades/{id}/review` básico. Hecho cuando: una compra registrada devuelve un análisis que coincide con un cálculo a mano.
 
@@ -493,7 +476,7 @@ El proyecto se hará completo, por etapas en orden de dependencias y sin plazos:
 
 **Etapa 6: demo pública.** Seed de la cartera ficticia con motivos, exportador con guarda, JSON validados, modo demo del front y publicación en GitHub Pages junto al Swagger estático. Primera actualización y rutina mensual.
 
-**Etapa 7: cierre y presentación.** README en español e inglés, aviso legal definitivo, ficha del proyecto (título, base, ejemplo concreto y dos habilidades) y página en el portfolio.
+**Etapa 7: cierre y presentación.** README en español e inglés, aviso legal definitivo y página del proyecto.
 
 ## 20. Pendientes
 
@@ -505,5 +488,3 @@ El proyecto se hará completo, por etapas en orden de dependencias y sin plazos:
 6. Redactar el aviso legal definitivo y fijar el nombre definitivo.
 7. Diseñar la cartera ficticia (6 a 8 operaciones con motivo, fechas e importes) respetando las restricciones de la sección 15.3.
 8. Fijar al empezar las versiones de Java y Spring Boot.
-9. Informativo: comprobar en MyInvestor en qué bolsa se compraron los ETF reales.
-10. Más adelante: decidir si la reserva (Cultivos con sensores IoT) pasa a ser el segundo proyecto.

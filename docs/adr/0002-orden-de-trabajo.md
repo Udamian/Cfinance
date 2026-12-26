@@ -9,7 +9,7 @@ El documento v2.0 pone el diseño visual como etapa 1. Solo existe diseñada la 
 
 ## Decisión
 
-El backend y una rebanada vertical (una compra analizada de punta a punta) se construyen primero. Damián diseña el resto de pantallas por su cuenta mientras tanto. Cada pieza de diseño debe estar cerrada antes de la fase que la usa (véase [`../ROADMAP.md`](../ROADMAP.md)).
+El backend y una rebanada vertical (una compra analizada de punta a punta) se construyen primero. El resto de pantallas se diseña en paralelo. Cada pieza de diseño debe estar cerrada antes de la fase que la usa (véase [`../ROADMAP.md`](../ROADMAP.md)).
 
 Si el mapa original (`docs/design/mapa-original.svg`) contradice el documento v2.0, manda el documento. Quedan descartados del mapa: inicio de sesión con Google, divisa y coste medio, y actualización diaria en la nube.
 

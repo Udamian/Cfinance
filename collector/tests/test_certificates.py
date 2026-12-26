@@ -7,7 +7,7 @@ from cfinance_collector.certificates import ensure_ascii_ca_bundle
 
 @pytest.fixture
 def folders(tmp_path):
-    accented = tmp_path / "Damián"
+    accented = tmp_path / "José"
     plain = tmp_path / "datos"
     accented.mkdir()
     plain.mkdir()
